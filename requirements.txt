@@ -6,11 +6,17 @@ qiskit-algorithms>=0.3.0
 numpy>=1.24
 scipy>=1.10
 matplotlib>=3.7
+pandas>=2.0
+threadpoolctl>=3.0
 
-# ML warm-start
+# Statevector warm-start helpers (scikit-learn/joblib back the predictor that
+# ships with src/pinn_warmstart_vqe.py, whose exact simulator the X-mode
+# solver imports)
 scikit-learn>=1.3
 joblib>=1.3
 
 # Notebooks
 jupyter>=1.0
 ipykernel>=6.0
+nbformat>=5.9
+nbclient>=0.9

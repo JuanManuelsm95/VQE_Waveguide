@@ -1,0 +1,18 @@
+# Exact environment used for the runs reported in the paper
+# (Python 3.12.3, WSL Ubuntu). Install with:
+#   python3.12 -m venv .venv && .venv/bin/pip install -r requirements-paper.txt
+# paper/vqe_grids/adjoint.cpp also needs g++ (see paper/vqe_grids/README.md).
+qiskit==2.4.1
+qiskit-algorithms==0.4.0
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.10.9
+pandas==3.0.6
+threadpoolctl==3.6.0
+pillow==12.2.0
+scikit-learn==1.8.0
+joblib==1.5.3
+nbformat==5.10.4
+nbclient==0.11.0
+ipykernel==7.3.0
+pytest==9.0.3

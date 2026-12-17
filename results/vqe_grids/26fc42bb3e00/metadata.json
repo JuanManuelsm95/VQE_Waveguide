@@ -1,0 +1,13 @@
+{
+  "paper/vqe_grids/run.py": "0d08fc4755692f4c5e92e599495d1d70b990da7bb1fbc2df28e865d99a42799b",
+  "paper/vqe_grids/adjoint.cpp": "48b45c54cea62a80bd023c8699c75a25d80df3f85003538fb3d7f8a4197c3ab3",
+  "paper/tighten_xmode_scan.py": "b0a79b8fb427066be731f328ae09ffa8cef31176a16075fa67a3f39066a4735c",
+  "scripts/refine_density_vqe.py": "7b6f0cbd644a75561f3c56042eea1c0bc5456303ee16804fa0adcc51174fe398",
+  "scripts/plasma_sweep_statevector.py": "acb1765f161745afbc169f7ded099bd7c6bc98de355e8037ee8d459be6224448",
+  "src/coldplasma_vqe_waveguide.py": "4591773a0fcd5bb705fa7ad77d8558be2848554a85782c23e7304a633a3421cb",
+  "src/xmode_tensor_vqe_waveguide.py": "2f2fe543e550bc081273974ade20d5611aa4d99c9a16927d74773463d83da38b",
+  "src/pinn_warmstart_vqe.py": "3be055d929d585bb8a18c05bc45cc52b443cea3550f99a15696d03fc01af4e06",
+  "results/22_plasma_parameter_sweeps/7162025d6a0a/shared_density/131ecb26fe68/X_Nmax_1e+17/X_p0_rank0.npz": "5399fdedf1d53869c4ab0d128a986802d667d0066feddc6e3a5e4fc0a60c8005",
+  "results/22_plasma_parameter_sweeps/7162025d6a0a/shared_density/131ecb26fe68/X_Nmax_1e+17/X_p0_rank1.npz": "4f3cf07a82511ba285c0c7ee251b073d849d4617ac088a0fd33f5746a5dfcb7a",
+  "results/22_plasma_parameter_sweeps/7162025d6a0a/shared_density/131ecb26fe68/X_Nmax_1e+17/X_p0_rank2.npz": "64c671fb4b096b45b16d774c4df473fe432fbe99bb8cfc74d0b2bbd6e723de6b"
+}

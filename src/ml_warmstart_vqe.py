@@ -50,6 +50,7 @@ import joblib
 # ── Import the original solver ────────────────────────────────────────────────
 # Adjust the import to match your project layout.
 from .coldplasma_vqe_waveguide import WaveguideModeVQA
+from .physical_warmstart import BasinCanonicalizer
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -613,106 +614,31 @@ class WarmStartVQA(WaveguideModeVQA):
         self.predictor       = predictor
         self.warm_start_noise = warm_start_noise
 
-    def optimize_mode(self, k: int) -> Tuple[float, np.ndarray, List[float]]:
-        """Override optimize_mode with ML warm-start on the first attempt.
+    def _initial_parameters(self, k, attempt, rng):
+        """Physical-input predictor protocol, with explicit legacy fallback.
 
-        Everything else — penalty weight β, restart logic, history tracking —
-        is preserved from the original implementation.
+        Optimization, validation, penalties and circuit storage are owned
+        by the parent. This predictor still requires a classical eigenvalue;
+        its use is not an independent eigensolver speedup.
         """
-        from scipy.optimize import minimize
-
-        n_params  = self.n * self._effective_layers(k)
-        beta      = 4e5
-        eigenvalue = -1.0
-        max_attempts = 5
-        attempts  = 0
-        history   = []
-
-        class _EarlyRestart(Exception):
-            pass
-
-        while eigenvalue < 0.0 and attempts < max_attempts:
-            attempts += 1
-            history   = []
-
-            # ── Initialisation strategy ───────────────────────────────────
-            if attempts == 1 and self.predictor is not None:
-                # Classical λ for mode k — used as a feature so the MLP knows
-                # which point in the spectrum it is targeting.
-                classical_eigs = np.sort(np.linalg.eigvalsh(self.M_dense))
-                eig_threshold = 0.0 if self.mode_type == "TM" else 1.0
-                physical_eigs = classical_eigs[classical_eigs > eig_threshold]
-                target_eig = float(physical_eigs[k])
-
-                # Strategy A: ML warm start
-                theta0 = self.predictor.predict(
-                    nx=self.nx, ny=self.ny,
-                    n_layers=self.n_layers,
-                    mode_type=self.mode_type,
-                    k=k,
-                    plasma_density=float(
-                        np.mean(self.plasma_potential_flat)
-                        * (self.c**2 * self.me * self.eps0 / self.qe**2)
-                    ),
-                    target_eigenvalue=target_eig,
-                    noise_std=self.warm_start_noise,
-                )
-                if theta0 is not None and len(theta0) == n_params:
-                    print(f"[WarmStart] Using ML prediction for mode {k}.")
-                else:
-                    print(f"[WarmStart] No model for this config — "
-                          "falling back to random.")
-                    theta0 = None
+        if attempt == 0 and self.predictor is not None:
+            if hasattr(self.predictor, 'predict_for_solver'):
+                theta = self.predictor.predict_for_solver(self, k,
+                    noise_std=self.warm_start_noise, rng=rng)
             else:
-                theta0 = None
-
-            if theta0 is None or len(theta0) != n_params:
-                # Random fallback
-                theta0 = np.random.uniform(-np.pi, np.pi, n_params)
-
-            last_x = [theta0]
-
-            # ── Optimisation (unchanged from base class) ──────────────────
-            def callback(xk):
-                last_x[0] = xk
-                val = self.cost_function(xk, k, beta)
-                history.append(val)
-                print(f"Attempt {attempts} - Iter {len(history)}: "
-                      f"Cost {val:.4f}    ", end="\r")
-                # Early restart: if at iteration 50 the cost is already in the
-                # unphysical regime (< 1), abort this attempt instead of
-                # running all 400 iterations just to discard the result.
-                if len(history) == 50 and val < 1.0:
-                    raise _EarlyRestart()
-
-            try:
-                result = minimize(
-                    lambda p: self.cost_function(p, k, beta),
-                    theta0,
-                    method="L-BFGS-B",
-                    callback=callback,
-                    options={"maxiter": 400},
-                )
-                eigenvalue       = result.fun
-                optimized_params = result.x
-            except _EarlyRestart:
-                eigenvalue       = history[-1]
-                optimized_params = last_x[0]
-                print(f"\n[EarlyRestart] Attempt {attempts} cost "
-                      f"{eigenvalue:.4f} at iter 50 (< 1). Restarting...")
-                continue
-
-            if eigenvalue < 1.0:
-                print(f"\n[Warning] Attempt {attempts} found eigenvalue "
-                      f"{eigenvalue:.4f} (< 0). Restarting...")
-
-        self.optimized_states.append(
-            __import__("qiskit.quantum_info", fromlist=["Statevector"])
-            .Statevector(self.ansatz(optimized_params, k)).data
-        )
-        self.eigenvalues.append(eigenvalue)
-
-        return eigenvalue, optimized_params, history
+                eigs = np.linalg.eigvalsh(self.M_dense)
+                if self._has_constant_null_mode():
+                    eigs = eigs[1:]
+                theta = self.predictor.predict(
+                    nx=self.nx, ny=self.ny, n_layers=self.n_layers,
+                    mode_type=self.mode_type, k=k,
+                    plasma_density=float(np.mean(self.plasma_potential_flat)
+                        * self.c**2 * self.me * self.eps0 / self.qe**2),
+                    target_eigenvalue=float(eigs[k]), noise_std=self.warm_start_noise)
+            if theta is not None and np.shape(theta) == (self.n * self._effective_layers(k),):
+                if np.all(np.isfinite(theta)):
+                    return np.asarray(theta, dtype=float)
+        return super()._initial_parameters(k, attempt, rng)
 
 
 # ══════════════════════════════════════════════════════════════════════════════

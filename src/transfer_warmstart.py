@@ -210,10 +210,8 @@ class TransferWarmStartPredictor:
 
             # Collapse multimodal targets onto one basin per density.
             if self.canonicalize:
-                # Imported lazily: the class definition is currently missing
-                # from ml_warmstart_vqe (never committed), so importing it at
-                # module level would break every consumer of this module even
-                # when canonicalisation is not used.
+                # An observed circular medoid per complete feature row;
+                # no unphysical arithmetic average across parameter basins.
                 from .ml_warmstart_vqe import BasinCanonicalizer
                 Y_raw = BasinCanonicalizer(density_col=5).fit(
                     X_raw, Y_raw).transform_dataset(X_raw, Y_raw)
@@ -364,7 +362,7 @@ class ProlongationWarmStart:
         xs = (np.arange(Nx_s) + 0.5) / Nx_s
         interp = RegularGridInterpolator(
             (ys, xs), field_small, method="linear",
-            bounds_error=False, fill_value=None)   # nearest extrapolation at edges
+            bounds_error=False, fill_value=None)   # linear extrapolation at edges
 
         yb = (np.arange(Ny_big) + 0.5) / Ny_big
         xb = (np.arange(Nx_big) + 0.5) / Nx_big
@@ -383,7 +381,12 @@ class ProlongationWarmStart:
         from qiskit.quantum_info import Statevector
         from scipy.optimize import minimize
 
+        from time import perf_counter
+        start = perf_counter()
+        evaluations = 0
         phi = np.asarray(target_state, dtype=complex)
+        if phi.shape != (2**solver.n,) or not np.all(np.isfinite(phi)) or np.linalg.norm(phi)==0:
+            raise ValueError('Invalid prolonged target state.')
         phi = phi / np.linalg.norm(phi)
         n_params = solver.n * solver._effective_layers(k)
         rng = np.random.default_rng(self.seed)
@@ -397,6 +400,7 @@ class ProlongationWarmStart:
             theta0 = rng.uniform(-np.pi, np.pi, n_params)
             res = minimize(neg_fid, theta0, method="L-BFGS-B",
                            options={"maxiter": self.maxiter, "ftol": 1e-12})
+            evaluations += res.nfev
             if -res.fun > best_fid:
                 best_fid, best_theta = -res.fun, res.x
             if best_fid > 0.999:
@@ -404,6 +408,8 @@ class ProlongationWarmStart:
         if verbose:
             print(f"    fidelity fit: |⟨φ|ψ(θ)⟩|² = {best_fid:.4f} "
                   f"({n_params} params)")
+        self.last_fit_diagnostics = dict(nfev=evaluations, seconds=perf_counter()-start,
+                                         fidelity=float(best_fid), parameters=n_params)
         return best_theta, best_fid
 
     # ── End-to-end prediction ─────────────────────────────────────────────────
@@ -417,6 +423,10 @@ class ProlongationWarmStart:
         """
         from qiskit.quantum_info import Statevector
 
+        from time import perf_counter
+        if hasattr(solver_small, 'build_H') or hasattr(solver_big, 'build_H'):
+            raise ValueError('This prolongation path is for ordinary real-amplitude circuits.')
+        start = perf_counter()
         state_s = Statevector(solver_small.ansatz(params_small, k)).data
         field_s = np.real(state_s).reshape(2 ** solver_small.ny,
                                            2 ** solver_small.nx)
@@ -424,8 +434,10 @@ class ProlongationWarmStart:
                                      2 ** solver_big.ny, 2 ** solver_big.nx)
         target = field_b.ravel().astype(complex)
 
+        preparation_seconds = perf_counter()-start
         theta, fid = self.fit_params_to_state(solver_big, k, target,
                                               verbose=verbose)
         if noise_std > 0.0:
             theta = theta + np.random.normal(0, noise_std, size=theta.shape)
+        self.last_prediction_diagnostics = dict(**self.last_fit_diagnostics, preparation_seconds=preparation_seconds, total_seconds=perf_counter()-start)
         return theta, fid

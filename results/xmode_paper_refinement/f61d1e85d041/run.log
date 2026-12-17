@@ -1,0 +1,52 @@
+=== X-mode paper refinement :: 2026-10-27T16:09:55.949450+00:00 ===
+destination: results/xmode_paper_refinement/f61d1e85d041
+solver: AdjointXSweepVQA (exact adjoint gradients), max depth 16
+classical references (GHz): 10.135510, 15.025500, 17.971685
+mode k=0
+  k=0 attempt   1 depth 12 seed 70120: accepted (above target) f=10.137160 GHz err=0.01628% resid=0.9815% [233s]
+=== X-mode paper refinement :: 2026-10-27T17:06:46.213684+00:00 ===
+destination: results/xmode_paper_refinement/f61d1e85d041
+solver: AdjointXSweepVQA (exact adjoint gradients), max depth 16
+classical references (GHz): 10.135510, 15.025500, 17.971685
+mode k=0
+  k=0 attempt   1 depth 12 seed 70120: accepted (above target) f=10.137160 GHz err=0.01628% resid=0.9815% [233s]
+  k=0 attempt   2 depth 12 seed 70121: rejected resid=5.3% [77s]
+  k=0 attempt   3 depth 12 seed 70122: rejected resid=1.36% [103s]
+  k=0 attempt   4 depth 12 seed 70123: rejected resid=1.71% [115s]
+  k=0 attempt   5 depth 12 seed 70124: rejected resid=2.13% [128s]
+  k=0 attempt   6 depth 12 seed 70125: rejected resid=2.45% [111s]
+  k=0 attempt   7 depth 12 seed 70126: rejected resid=2.04% [120s]
+  k=0 attempt   8 depth 12 seed 70127: rejected resid=1.74% [113s]
+  k=0 attempt   9 depth 16 seed 70160: rejected resid=4.37% [202s]
+  k=0 attempt  10 depth 16 seed 70161: rejected resid=2.68% [200s]
+  k=0 attempt  11 depth 16 seed 70162: rejected resid=1.1% [192s]
+  k=0 attempt  12 depth 16 seed 70163: rejected resid=1.62% [196s]
+  k=0 attempt  13 depth 16 seed 70164: accepted (above target) f=10.136876 GHz err=0.01347% resid=0.75% [154s]
+  k=0 attempt  14 depth 16 seed 70165: rejected resid=4.07% [199s]
+  k=0 attempt  15 depth 16 seed 70166: rejected resid=2.39% [220s]
+  k=0 attempt  16 depth 16 seed 70167: rejected resid=2.09% [240s]
+  k=0: target 0.4% NOT met within the schedule; best accepted run is 0.75%
+mode k=1
+  k=1 attempt   1 depth 12 seed 71120: accepted (above target) f=15.025940 GHz err=0.00293% resid=0.627% [95s]
+  k=1 attempt   2 depth 12 seed 71121: accepted (above target) f=15.026003 GHz err=0.003344% resid=0.8738% [110s]
+  k=1 attempt   3 depth 12 seed 71122: rejected resid=1.13% [98s]
+  k=1 attempt   4 depth 12 seed 71123: rejected resid=1.58% [86s]
+  k=1 attempt   5 depth 12 seed 71124: rejected resid=1.03% [89s]
+  k=1 attempt   6 depth 12 seed 71125: accepted (above target) f=15.026077 GHz err=0.003838% resid=0.7871% [105s]
+  k=1 attempt   7 depth 12 seed 71126: accepted (above target) f=15.026151 GHz err=0.004332% resid=0.9668% [112s]
+  k=1 attempt   8 depth 12 seed 71127: rejected resid=1.07% [114s]
+  k=1 attempt   9 depth 16 seed 71160: accepted (above target) f=15.025512 GHz err=7.692e-05% resid=0.8905% [190s]
+  k=1 attempt  10 depth 16 seed 71161: accepted (above target) f=15.027203 GHz err=0.01134% resid=0.8295% [169s]
+  k=1 attempt  11 depth 16 seed 71162: accepted (above target) f=15.026316 GHz err=0.005429% resid=0.9431% [195s]
+  k=1 attempt  12 depth 16 seed 71163: accepted (above target) f=15.025623 GHz err=0.0008176% resid=0.9039% [189s]
+  k=1 attempt  13 depth 16 seed 71164: rejected resid=7.1% [157s]
+  k=1 attempt  14 depth 16 seed 71165: accepted (above target) f=15.026035 GHz err=0.003559% resid=0.496% [186s]
+  k=1 attempt  15 depth 16 seed 71166: rejected resid=8.34% [160s]
+  k=1 attempt  16 depth 16 seed 71167: accepted (above target) f=15.026444 GHz err=0.006284% resid=0.7789% [170s]
+  k=1: target 0.4% NOT met within the schedule; best accepted run is 0.496%
+mode k=2
+  k=2 attempt   1 depth 12 seed 72120: ACCEPTED f=17.970110 GHz err=0.008761% resid=0.3198% [66s]
+--- summary ---
+  k=0: f=10.136876 GHz  err=0.01347%  resid=0.75%  overlap=1.000000  layers=16  seed=70164  [ABOVE TARGET]
+  k=1: f=15.026035 GHz  err=0.003559%  resid=0.496%  overlap=1.000000  layers=17  seed=71165  [ABOVE TARGET]
+  k=2: f=17.970110 GHz  err=0.008761%  resid=0.3198%  overlap=1.000000  layers=14  seed=72120

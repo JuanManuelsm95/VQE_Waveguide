@@ -1,0 +1,108 @@
+{
+ "purpose": "the three Fig. 5 X density-scan points with the outer bisection tightened from 1e-4 to 1e-11, and the classical reference converged at 1e-12",
+ "config": {
+  "nx": 3,
+  "ny": 3,
+  "Lx": 0.015,
+  "Ly": 0.01,
+  "B0": 0.1,
+  "profile": "gaussian, sigma = L/4, Eq. (4)",
+  "outer_tol": 1e-11,
+  "reference_tol": 1e-12,
+  "max_iter": 70
+ },
+ "archived_run": "results/22_plasma_parameter_sweeps/7162025d6a0a/shared_density/131ecb26fe68/targeted_refinement",
+ "archived_config_per_mode": {
+  "0": {
+   "density": 1.3500000000000005e+18,
+   "point": 3,
+   "layers_base": 24,
+   "effective_layers": 24,
+   "maxiter_inner": 2500,
+   "n_restarts": 2,
+   "seed": 920001,
+   "bracket_margins": [
+    0.04,
+    0.02,
+    0.01,
+    0.001,
+    1e-06
+   ],
+   "initial_state": "previously accepted vacuum VQE; zero-angle identity extension",
+   "archived_f_GHz": 12.536540147150324,
+   "archived_reference_GHz": 12.53672259711576,
+   "archived_error_pct": 0.0014553232886728496,
+   "archived_residual_pct": 0.012605858721940888,
+   "archived_squared_overlap": 0.9999999995069444,
+   "archived_bisection_steps": 13,
+   "archived_half_bracket_pct_rule": 0.005,
+   "archived_half_bracket_pct_observed": 0.003199732063375705,
+   "archived_seconds": 50.16836832900026
+  },
+  "1": {
+   "density": 3.6e+18,
+   "point": 8,
+   "layers_base": 24,
+   "effective_layers": 25,
+   "maxiter_inner": 2500,
+   "n_restarts": 2,
+   "seed": 920101,
+   "bracket_margins": [
+    0.04,
+    0.02,
+    0.01,
+    0.001,
+    1e-06
+   ],
+   "initial_state": "previously accepted vacuum VQE; zero-angle identity extension",
+   "archived_f_GHz": 19.234257153143503,
+   "archived_reference_GHz": 19.234235163766787,
+   "archived_error_pct": 0.00011432884292080471,
+   "archived_residual_pct": 0.005969976787434448,
+   "archived_squared_overlap": 0.9999999991922379,
+   "archived_bisection_steps": 13,
+   "archived_half_bracket_pct_rule": 0.005,
+   "archived_half_bracket_pct_observed": 0.002509362827293791,
+   "archived_seconds": 66.0533538919999
+  },
+  "2": {
+   "density": 4.05e+18,
+   "point": 9,
+   "layers_base": 24,
+   "effective_layers": 26,
+   "maxiter_inner": 2500,
+   "n_restarts": 2,
+   "seed": 920201,
+   "bracket_margins": [
+    0.04,
+    0.02,
+    0.01,
+    0.001,
+    1e-06
+   ],
+   "initial_state": "previously accepted vacuum VQE; zero-angle identity extension",
+   "archived_f_GHz": 20.647972883905517,
+   "archived_reference_GHz": 20.64743260114244,
+   "archived_error_pct": 0.00261670900299188,
+   "archived_residual_pct": 0.007464332610127888,
+   "archived_squared_overlap": 0.9999999997206463,
+   "archived_bisection_steps": 13,
+   "archived_half_bracket_pct_rule": 0.005,
+   "archived_half_bracket_pct_observed": 0.0030060503225844784,
+   "archived_seconds": 49.06783406500017
+  }
+ },
+ "solver_class": "scripts.refine_density_vqe.NearCutoffXSweepVQA",
+ "gradient": "exact statevector adjoint",
+ "initial_state": "previously accepted vacuum VQE, zero-angle identity extension, unchanged from the archived run",
+ "deflation": "exact lower eigenvectors, unchanged from the archived run",
+ "changed_vs_archive": "outer bisection tolerance and reference tolerance only; depth, seed, maxiter_inner, n_restarts, density, warm start, bracket margins and acceptance unchanged",
+ "source_hashes": {
+  "xmode_tensor_vqe_waveguide.py": "2f2fe543e550bc081273974ade20d5611aa4d99c9a16927d74773463d83da38b",
+  "coldplasma_vqe_waveguide.py": "4591773a0fcd5bb705fa7ad77d8558be2848554a85782c23e7304a633a3421cb",
+  "plasma_sweep_statevector.py": "acb1765f161745afbc169f7ded099bd7c6bc98de355e8037ee8d459be6224448",
+  "refine_density_vqe.py": "7b6f0cbd644a75561f3c56042eea1c0bc5456303ee16804fa0adcc51174fe398"
+ },
+ "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+ "numpy": "2.4.6"
+}

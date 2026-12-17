@@ -1,0 +1,22 @@
+{
+  "k": 0,
+  "attempt": 14,
+  "base_layers": 16,
+  "effective_layers": 16,
+  "maxiter_inner": 800,
+  "n_restarts": 4,
+  "seed": 70165,
+  "solver": "adjoint",
+  "status": "failed",
+  "reason": "X-mode failed final eigenpair validation: relative residual=0.0407, gauge overlap=3.7e-11. Increase inner budget or ansatz depth. Bracket width alone does not certify VQE accuracy.",
+  "seconds": 199.01748728752136,
+  "diagnostics": {
+    "omega": 64374737282.498535,
+    "raw_energy": 45088.29086624032,
+    "relative_residual": 0.040742760199988695,
+    "rayleigh_selfconsistency": 0.022145497925859334,
+    "gauge_overlap": 3.700587703555332e-11,
+    "validation_backend": "statevector",
+    "accepted": false
+  }
+}

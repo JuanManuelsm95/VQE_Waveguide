@@ -1,0 +1,262 @@
+{
+ "rank": 1,
+ "outer_tol": 1e-11,
+ "reference_tol": 1e-12,
+ "f_reference_GHz": 19.234235163663325,
+ "density": 3.6e+18,
+ "point": 8,
+ "layers_base": 24,
+ "effective_layers": 25,
+ "maxiter_inner": 2500,
+ "n_restarts": 2,
+ "seed": 920101,
+ "bracket_margins": [
+  0.04,
+  0.02,
+  0.01,
+  0.001,
+  1e-06
+ ],
+ "initial_state": "previously accepted vacuum VQE; zero-angle identity extension",
+ "archived_f_GHz": 19.234257153143503,
+ "archived_reference_GHz": 19.234235163766787,
+ "archived_error_pct": 0.00011432884292080471,
+ "archived_residual_pct": 0.005969976787434448,
+ "archived_squared_overlap": 0.9999999991922379,
+ "archived_bisection_steps": 13,
+ "archived_half_bracket_pct_rule": 0.005,
+ "archived_half_bracket_pct_observed": 0.002509362827293791,
+ "archived_seconds": 66.0533538919999,
+ "status": "accepted",
+ "omega": 120852263790.08447,
+ "f_GHz": 19.234235166037617,
+ "frequency_error_pct": 1.2344097606139934e-08,
+ "field_residual_pct": 0.004554259118637152,
+ "gauge_overlap": 1.1663069286379387e-15,
+ "squared_overlap": 0.9999999992310586,
+ "rayleigh_selfconsistency": 1.865626241581317e-12,
+ "n_parameters": 175,
+ "bisection_steps": 35,
+ "half_bracket_pct_rule": 4.999999999999999e-10,
+ "half_bracket_pct_observed": 5.982696875215542e-10,
+ "selected_bracket_margin": 0.04,
+ "frozen_history": [
+  {
+   "omega": 117428568031.73845,
+   "raw_energy": 170087.44730583747,
+   "relative_residual": 0.10857775094339595,
+   "evaluations": 1920
+  },
+  {
+   "omega": 123639384544.02263,
+   "raw_energy": 157304.3161263675,
+   "relative_residual": 0.07515626767042574,
+   "evaluations": 1004
+  },
+  {
+   "omega": 120533976287.88054,
+   "raw_energy": 163150.29583117922,
+   "relative_residual": 0.009277182815713813,
+   "evaluations": 1202
+  },
+  {
+   "omega": 122086680415.95158,
+   "raw_energy": 160107.41939198365,
+   "relative_residual": 0.034580031583515705,
+   "evaluations": 933
+  },
+  {
+   "omega": 121310328351.91606,
+   "raw_energy": 161597.0368436873,
+   "relative_residual": 0.013086285308769006,
+   "evaluations": 987
+  },
+  {
+   "omega": 120922152319.8983,
+   "raw_energy": 162365.4633580412,
+   "relative_residual": 0.0020181002699349625,
+   "evaluations": 861
+  },
+  {
+   "omega": 120728064303.88942,
+   "raw_energy": 162755.79661298194,
+   "relative_residual": 0.0036025507151056222,
+   "evaluations": 811
+  },
+  {
+   "omega": 120825108311.89386,
+   "raw_energy": 162560.11311547508,
+   "relative_residual": 0.0007871472619635234,
+   "evaluations": 875
+  },
+  {
+   "omega": 120873630315.89609,
+   "raw_energy": 162462.65942981097,
+   "relative_residual": 0.0006202150047021993,
+   "evaluations": 673
+  },
+  {
+   "omega": 120849369313.89497,
+   "raw_energy": 162511.35408711105,
+   "relative_residual": 0.00010284875938088791,
+   "evaluations": 770
+  },
+  {
+   "omega": 120861499814.89554,
+   "raw_energy": 162486.99866915046,
+   "relative_residual": 0.0002723878376297902,
+   "evaluations": 828
+  },
+  {
+   "omega": 120855434564.39526,
+   "raw_energy": 162499.1743634877,
+   "relative_residual": 0.0001159649669981698,
+   "evaluations": 643
+  },
+  {
+   "omega": 120852401939.14511,
+   "raw_energy": 162505.26370109705,
+   "relative_residual": 5.969976787434448e-05,
+   "evaluations": 595
+  },
+  {
+   "omega": 120850885626.52005,
+   "raw_energy": 162508.30877709,
+   "relative_residual": 8.056173396771704e-05,
+   "evaluations": 869
+  },
+  {
+   "omega": 120851643782.83258,
+   "raw_energy": 162506.78621809732,
+   "relative_residual": 8.906193858248885e-05,
+   "evaluations": 676
+  },
+  {
+   "omega": 120852022860.98885,
+   "raw_energy": 162506.0249219105,
+   "relative_residual": 5.648807341205303e-05,
+   "evaluations": 702
+  },
+  {
+   "omega": 120852212400.06699,
+   "raw_energy": 162505.64430302335,
+   "relative_residual": 5.625445399989982e-05,
+   "evaluations": 675
+  },
+  {
+   "omega": 120852307169.60605,
+   "raw_energy": 162505.45399789835,
+   "relative_residual": 5.8656939790747375e-05,
+   "evaluations": 725
+  },
+  {
+   "omega": 120852259784.83652,
+   "raw_energy": 162505.54914904054,
+   "relative_residual": 5.585705522110247e-05,
+   "evaluations": 657
+  },
+  {
+   "omega": 120852283477.22128,
+   "raw_energy": 162505.5015722535,
+   "relative_residual": 5.573219664988847e-05,
+   "evaluations": 630
+  },
+  {
+   "omega": 120852271631.0289,
+   "raw_energy": 162505.5253597587,
+   "relative_residual": 5.4979868982592396e-05,
+   "evaluations": 926
+  },
+  {
+   "omega": 120852265707.93271,
+   "raw_energy": 162505.5372532674,
+   "relative_residual": 5.4167784063082145e-05,
+   "evaluations": 743
+  },
+  {
+   "omega": 120852262746.38461,
+   "raw_energy": 162505.54319973954,
+   "relative_residual": 5.371178129048678e-05,
+   "evaluations": 731
+  },
+  {
+   "omega": 120852264227.15866,
+   "raw_energy": 162505.5402257646,
+   "relative_residual": 5.323767270742109e-05,
+   "evaluations": 725
+  },
+  {
+   "omega": 120852263486.77164,
+   "raw_energy": 162505.54171199683,
+   "relative_residual": 5.290117718197315e-05,
+   "evaluations": 759
+  },
+  {
+   "omega": 120852263856.96515,
+   "raw_energy": 162505.54096824775,
+   "relative_residual": 5.2476584700417854e-05,
+   "evaluations": 630
+  },
+  {
+   "omega": 120852263671.8684,
+   "raw_energy": 162505.54133928515,
+   "relative_residual": 5.2049191804611306e-05,
+   "evaluations": 783
+  },
+  {
+   "omega": 120852263764.41678,
+   "raw_energy": 162505.54115316033,
+   "relative_residual": 5.1691385039744206e-05,
+   "evaluations": 800
+  },
+  {
+   "omega": 120852263810.69096,
+   "raw_energy": 162505.54105879605,
+   "relative_residual": 5.0632055555433435e-05,
+   "evaluations": 1075
+  },
+  {
+   "omega": 120852263787.55386,
+   "raw_energy": 162505.541105056,
+   "relative_residual": 5.030023287785018e-05,
+   "evaluations": 793
+  },
+  {
+   "omega": 120852263799.1224,
+   "raw_energy": 162505.54107730335,
+   "relative_residual": 4.60807963522558e-05,
+   "evaluations": 629
+  },
+  {
+   "omega": 120852263793.33813,
+   "raw_energy": 162505.5410888464,
+   "relative_residual": 4.620396200169426e-05,
+   "evaluations": 626
+  },
+  {
+   "omega": 120852263790.446,
+   "raw_energy": 162505.54109445954,
+   "relative_residual": 4.613458761451677e-05,
+   "evaluations": 690
+  },
+  {
+   "omega": 120852263788.99994,
+   "raw_energy": 162505.54109714006,
+   "relative_residual": 4.587464575412043e-05,
+   "evaluations": 838
+  },
+  {
+   "omega": 120852263789.72296,
+   "raw_energy": 162505.54109547386,
+   "relative_residual": 4.578116722522876e-05,
+   "evaluations": 616
+  },
+  {
+   "omega": 120852263790.08447,
+   "raw_energy": 162505.54109454836,
+   "relative_residual": 4.5542591186371516e-05,
+   "evaluations": 680
+  }
+ ],
+ "seconds": 538.7297418117523
+}

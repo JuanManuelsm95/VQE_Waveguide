@@ -1,0 +1,60 @@
+{
+  "config": {
+    "nx": 3,
+    "ny": 3,
+    "Lx": 0.015,
+    "Ly": 0.01,
+    "B0": 0.1,
+    "n_layers": 4,
+    "N0": 1e+17,
+    "profile": "gaussian, sigma = L/4"
+  },
+  "schedule": [
+    [
+      8,
+      600,
+      3
+    ],
+    [
+      12,
+      800,
+      3
+    ],
+    [
+      16,
+      800,
+      4
+    ],
+    [
+      20,
+      1000,
+      4
+    ],
+    [
+      24,
+      1200,
+      5
+    ],
+    [
+      28,
+      1200,
+      5
+    ]
+  ],
+  "seeds_per_step": 3,
+  "base_seed": 70000,
+  "max_depth": 16,
+  "solver": "adjoint",
+  "solver_class": "scripts.plasma_sweep_statevector.AdjointXSweepVQA",
+  "gradient": "exact statevector adjoint",
+  "acceptance": "solver defaults: relative field residual <= 1% and gauge overlap <= 1e-3, enforced inside solve_xmode_vqe",
+  "deflation": "exact lower eigenvectors, unchanged from the archived run",
+  "source_hashes": {
+    "xmode_tensor_vqe_waveguide.py": "2f2fe543e550bc081273974ade20d5611aa4d99c9a16927d74773463d83da38b",
+    "coldplasma_vqe_waveguide.py": "4591773a0fcd5bb705fa7ad77d8558be2848554a85782c23e7304a633a3421cb",
+    "pinn_warmstart_vqe.py": "3be055d929d585bb8a18c05bc45cc52b443cea3550f99a15696d03fc01af4e06"
+  },
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "numpy": "2.4.6",
+  "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+}

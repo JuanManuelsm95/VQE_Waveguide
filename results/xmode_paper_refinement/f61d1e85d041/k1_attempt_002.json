@@ -1,0 +1,22 @@
+{
+  "k": 1,
+  "attempt": 2,
+  "base_layers": 12,
+  "effective_layers": 13,
+  "maxiter_inner": 800,
+  "n_restarts": 3,
+  "seed": 71121,
+  "solver": "adjoint",
+  "status": "accepted",
+  "omega": 94411158701.54214,
+  "f_GHz": 15.02600259038384,
+  "f_reference_GHz": 15.025500088721014,
+  "frequency_error_pct": 0.0033443257120151053,
+  "field_residual_pct": 0.8738066924771235,
+  "gauge_overlap": 3.06552166268396e-12,
+  "rayleigh_selfconsistency": 6.300538397523194e-05,
+  "state_overlap": 0.9999983676623755,
+  "n_parameters": 91,
+  "bisection_steps": 7,
+  "seconds": 110.44096517562866
+}

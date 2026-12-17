@@ -33,6 +33,7 @@ from scipy.optimize import minimize
 from typing import List, Tuple, Callable, Optional
 import matplotlib.pyplot as plt
 import sys
+import importlib.util
 
 
 class WaveguideModeVQA:
@@ -48,7 +49,7 @@ class WaveguideModeVQA:
         (-∂xx - ∂yy + ωp²(x,y)/c²) E3 = (ω²/c²) E3
 
     where ωp²(x,y) = qe² Ne(x,y) / (me ε0) is the local plasma frequency
-    squared and the eigenvalue λ = ω²/c² gives the wave frequency.
+    squared and λ = ω²/c² gives the cutoff frequency for k_z=0.
 
     For the vacuum case simply omit Ne_func and plasma_density (both default
     to zero), recovering the standard Helmholtz equation.
@@ -64,8 +65,11 @@ class WaveguideModeVQA:
     mode_type : str
         'TM' (Dirichlet) or 'TE' (Neumann) boundary conditions.
     ansatz_type : str
-        'HEA' for hardware-efficient ansatz (linear entanglement),
-        or 'ALT' for alternating even/odd entanglement.
+        'HEA'  — hardware-efficient ansatz, linear entanglement chain.
+        'CIRC' — 'HEA' plus a wrap-around CX(n-1 → 0) closing the chain into a
+                 ring (Leong et al., AVS Quantum Sci. 6, 033802 (2024), Eq. 20).
+                 Same parameter count as 'HEA'; costs one extra CX per layer.
+        'ALT'  — alternating even/odd (brick-layer) entanglement.
     extra_layers_per_mode : int
         Additional circuit layers per mode index (k > 0).
     Lx, Ly : float
@@ -74,6 +78,17 @@ class WaveguideModeVQA:
         Electron density profile Ne(x, y) → float [m⁻³].
     plasma_density : float
         Uniform plasma density [m⁻³] (used when Ne_func is None).
+    simulation : str
+        'statevector' — exact expectation values via ``StatevectorEstimator``
+                        (the default; identical to the previous behaviour).
+        'shots'       — finite-shot simulation. Provided by the optional
+                        module ``src/shot_simulation.py``; without it this
+                        setting raises a RuntimeError.
+        Can be changed at runtime with :meth:`set_simulation`.
+    shots : int
+        Number of measurement shots per circuit ('shots' mode only).
+    seed : int or None
+        Seed for the sampler's random number generator (reproducible noise).
     """
 
     def __init__(self, nx: int, ny: int, n_layers: int, mode_type: str = 'TM',
@@ -81,8 +96,17 @@ class WaveguideModeVQA:
                  extra_layers_per_mode: int = 1,
                  Lx: float = 0.015, Ly: float = 0.010,
                  Ne_func: Optional[Callable[[float, float], float]] = None,
-                 plasma_density: float = 0.0):
+                 plasma_density: float = 0.0,
+                 simulation: str = 'statevector',
+                 shots: int = 4096,
+                 seed: Optional[int] = None):
 
+        if any(not isinstance(v, (int, np.integer)) or v < 2 for v in (nx, ny)):
+            raise ValueError('The Pauli-grid solver requires nx, ny >= 2; use sparse references for smaller grids.')
+        if not all(np.isfinite(v) and v > 0 for v in (Lx, Ly)):
+            raise ValueError('Waveguide lengths must be finite and positive.')
+        if mode_type not in ('TM', 'TE'):
+            raise ValueError('mode_type must be TM or TE.')
         self.nx = nx
         self.ny = ny
         self.n = nx + ny
@@ -91,6 +115,7 @@ class WaveguideModeVQA:
         self.n_layers = n_layers
         self.extra_layers_per_mode = extra_layers_per_mode
         self.estimator = StatevectorEstimator()
+        self.set_simulation(simulation, shots=shots, seed=seed)
 
         self.Lx = Lx
         self.Ly = Ly
@@ -120,7 +145,71 @@ class WaveguideModeVQA:
         self.H_ops, self.V_dense, self.W_dense = self._build_operators()
 
         self.optimized_states = []
+        self.optimized_circuits = []   # ansatz circuits of solved modes
         self.eigenvalues = []
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # Simulation backend switch
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def set_simulation(self, simulation: str, shots: Optional[int] = None,
+                       seed: Optional[int] = None):
+        """
+        Switch between exact and finite-shot simulation at runtime.
+
+        Parameters
+        ----------
+        simulation : str
+            'statevector' (exact expectation values) or 'shots' (multinomial
+            sampling with ``self.shots`` shots per measurement circuit).
+        shots : int, optional
+            New shot count; keeps the current one if omitted.
+        seed : int, optional
+            Reseeds the sampler (also resets its RNG stream, so two solvers
+            configured with the same seed produce identical noise).
+        """
+        if simulation not in ('statevector', 'shots'):
+            raise ValueError(
+                f"simulation must be 'statevector' or 'shots', got {simulation!r}")
+        if simulation == 'shots' and not _SHOT_BACKEND:
+            raise RuntimeError("simulation='shots' needs the optional module "
+                               "src/shot_simulation.py, which was not found.")
+        self.simulation = simulation
+        if shots is not None:
+            self.shots = int(shots)
+        elif not hasattr(self, 'shots'):
+            self.shots = 4096
+        self.seed = seed
+        self.sampler = self._make_sampler(seed) if _SHOT_BACKEND else None
+        self.objective_evaluations = 0
+
+    @property
+    def formulation(self):
+        if self.plasma_enabled and self.mode_type == 'TE':
+            return 'scalar Neumann potential model; not the PEC ordinary polarization'
+        return 'ordinary PEC cutoff (k_z=0)' if self.plasma_enabled else 'vacuum '+self.mode_type+' cutoff'
+
+    def set_shift_implementation(self, implementation='incrementer'):
+        """Select explicit modular incrementer gates or the legacy dense instruction."""
+        if implementation not in ('dense', 'incrementer'):
+            raise ValueError('Use dense or incrementer shifts.')
+        self._shift_implementation = implementation
+
+    def set_uniform_plasma_shortcut(self, enabled=True):
+        if not isinstance(enabled, (bool, np.bool_)):
+            raise ValueError('Shortcut flag must be Boolean.')
+        self._uniform_plasma_shortcut = bool(enabled)
+
+    def _constant_plasma_offset(self):
+        if (getattr(self, '_uniform_plasma_shortcut', False) and self.plasma_enabled
+                and np.all(self.plasma_potential_flat == self.plasma_potential_flat[0])):
+            return float(self.plasma_potential_flat[0])
+        return None
+
+    def resource_report(self):
+        """Ordinary objective calls since setup/reset (no per-shot accounting)."""
+        return dict(objective_evaluations=self.objective_evaluations,
+                    scope='ordinary cost_function calls')
 
     # ──────────────────────────────────────────────────────────────────────────
     # Pauli operator helpers
@@ -302,9 +391,15 @@ class WaveguideModeVQA:
                 qc.ry(params[param_idx], qubit)
                 param_idx += 1
 
-            if self.ansatz_type == 'HEA':
+            if self.ansatz_type in ('HEA', 'CIRC'):
                 for qubit in range(self.n - 1):
                     qc.cx(qubit, qubit + 1)
+                # Ring closure: gives qubit 0 — the only qubit that is never a
+                # CX target in the linear chain — dependence on every other
+                # parameter in the layer, and matches the periodicity of the
+                # V/W cyclic-shift operators the cost is measured under.
+                if self.ansatz_type == 'CIRC' and self.n > 2:
+                    qc.cx(self.n - 1, 0)
             else:
                 for qubit in range(0, self.n - 1, 2):
                     qc.cx(qubit, qubit + 1)
@@ -315,6 +410,10 @@ class WaveguideModeVQA:
 
     def apply_transform(self, qc: QuantumCircuit, transform: str) -> QuantumCircuit:
         """Apply V or W unitary transform to circuit."""
+        if getattr(self, '_shift_implementation', 'dense') == 'incrementer':
+            if transform == 'V': return append_incrementer(qc, range(self.nx))
+            if transform == 'W': return append_incrementer(qc, range(self.nx, self.n))
+            return qc
         if transform == 'V':
             qc.append(self.V_dense, qc.qubits)
         elif transform == 'W':
@@ -331,9 +430,25 @@ class WaveguideModeVQA:
 
         H = -∂²/∂x² - ∂²/∂y² + Vp(x,y)
 
-        The differential part is evaluated via Pauli operators with cyclic-shift
-        unitaries. The plasma potential ⟨ψ|Vp|ψ⟩ is computed directly from the
-        statevector (diagonal in position space).
+        beta=0 returns raw energy. Nonzero beta also penalizes the vacuum
+        TE constant state, including at k=0, in both simulation backends.
+
+        Dispatches on ``self.simulation``:
+
+        'statevector' — exact expectation values (Estimator primitive).
+        'shots'       — measurement samples; optional backend in
+                        ``src/shot_simulation.py``.
+        """
+        self.objective_evaluations += 1
+        if self.simulation == 'shots':
+            return self._cost_function_shots(params, k, beta)
+        return self._cost_function_statevector(params, k, beta)
+
+    def _cost_function_statevector(self, params: np.ndarray, k: int, beta: float) -> float:
+        """
+        Exact cost: the differential part is evaluated via Pauli operators with
+        cyclic-shift unitaries; the plasma potential ⟨ψ|Vp|ψ⟩ is computed
+        directly from the statevector (diagonal in position space).
         """
         qc = self.ansatz(params, k)
 
@@ -362,8 +477,13 @@ class WaveguideModeVQA:
             plasma_ev = np.real(np.vdot(state, self.plasma_potential_flat * state))
             cost += plasma_ev
 
+        # beta=0 always exposes the raw physical energy.
+        if beta and self._has_constant_null_mode():
+            state = Statevector(qc).data
+            cost += beta * abs(np.sum(state))**2 / state.size
+
         # Orthogonality penalty for excited states
-        if k > 0:
+        if beta and k > 0:
             state = Statevector(qc).data
             for i in range(k):
                 overlap = np.abs(np.vdot(self.optimized_states[i], state))**2
@@ -375,64 +495,108 @@ class WaveguideModeVQA:
     # Optimisation
     # ──────────────────────────────────────────────────────────────────────────
 
-    def optimize_mode(self, k: int) -> Tuple[float, np.ndarray, List[float]]:
-        """Optimise the k-th mode with automatic restarts for unphysical eigenvalues."""
-        n_params = self.n * self._effective_layers(k)
-        beta = 4e5
-        eigenvalue = -1.0
-        max_attempts = 5
-        attempts = 0
+    def _has_constant_null_mode(self) -> bool:
+        """Only the vacuum Neumann problem has the constant gauge mode."""
+        return self.mode_type == 'TE' and not self.plasma_enabled
 
-        class _EarlyRestart(Exception):
-            pass
+    def deflation_penalty(self) -> float:
+        """Geometry-scaled bound exceeding every spectral gap; no eigensolve."""
+        return 2.0 * float(np.max(np.sum(np.abs(self.M_dense), axis=1)))
 
-        while eigenvalue < 1.0 and attempts < max_attempts: # This condition is aplied because the first TE mode converges to a non physical one
-            attempts += 1
+    def _initial_parameters(self, k, attempt, rng):
+        """Initialization hook shared by random and warm-start solvers."""
+        return rng.uniform(-np.pi, np.pi, self.n * self._effective_layers(k))
+
+    def _mode_overlaps(self, params, k):
+        """Independent validation overlaps (sampled by the optional shot backend)."""
+        qc = self.ansatz(params, k)
+        if self.simulation == 'statevector':
+            state = Statevector(qc).data
+            values = [float(abs(np.vdot(v, state))**2)
+                      for v in self.optimized_states[:k]]
+            if self._has_constant_null_mode():
+                values.append(float(abs(np.sum(state))**2 / state.size))
+            return values
+        return self._shot_mode_overlaps(qc, k)
+
+    def optimize_mode(self, k: int, method: Optional[str] = None, *,
+                      max_attempts: int = 5, maxiter: int = 400,
+                      n_sweeps: int = 20, residual_tol: float = 0.05,
+                      overlap_tol: float = 0.01, seed: Optional[int] = None,
+                      verbose: bool = True) -> Tuple[float, np.ndarray, List[float]]:
+        """Solve modes in order, accepting only finite positive raw energies.
+
+        Statevector results must meet relative eigenpair-residual and overlap
+        tolerances. The optional shot backend validates with its own sampled
+        estimates instead (see ``src/shot_simulation.py``).
+        Failed attempts never enter the deflation history. Acceptance does not
+        certify that a local optimizer found the lowest remaining eigenmode.
+        Details of every attempt are saved in ``last_optimization_diagnostics``.
+        """
+        if not isinstance(k, (int, np.integer)) or k < 0 or k != len(self.optimized_states):
+            raise ValueError('Solve modes in order k=0,1,2,...; k must equal the stored mode count.')
+        if min(max_attempts, maxiter, n_sweeps) < 1:
+            raise ValueError('Optimization budgets must be positive.')
+        if not np.isfinite(residual_tol) or residual_tol <= 0 or not 0 < overlap_tol < 1:
+            raise ValueError('Residual tolerance must be positive and overlap tolerance in (0,1).')
+        method = method or ('L-BFGS-B' if self.simulation == 'statevector'
+                            else self._shot_default_method)
+        extension = _EXTRA_OPTIMIZERS.get(method.upper())
+        rng = np.random if seed is None else np.random.default_rng(seed)
+        beta = self.deflation_penalty()
+        scale = beta / 2.0
+        floor = 64 * np.finfo(float).eps * scale
+        self.last_optimization_diagnostics = []
+        for attempt in range(max_attempts):
             history = []
-
-            current_initial_params = np.random.uniform(-np.pi, np.pi, n_params)
-            last_x = [current_initial_params]
-
-            def callback(xk):
-                last_x[0] = xk
-                val = self.cost_function(xk, k, beta)
-                history.append(val)
-                print(f"Attempt {attempts} - Iter {len(history)}: Cost {val:.4f}    ", end='\r')
-                # Early restart: if at iteration 50 the cost is already in the
-                # unphysical regime (< 1), abort this attempt instead of
-                # running all 400 iterations just to discard the result.
-                if len(history) == 50 and val < 1.0:
-                    raise _EarlyRestart()
-
-            try:
-                result = minimize(
-                    lambda p: self.cost_function(p, k, beta),
-                    current_initial_params,
-                    method='L-BFGS-B',
-                    callback=callback,
-                    options={'maxiter': 400},
-                )
-                eigenvalue = result.fun
-                optimized_params = result.x
-            except _EarlyRestart:
-                eigenvalue = history[-1]
-                optimized_params = last_x[0]
-                print(f"\n[EarlyRestart] Attempt {attempts} cost "
-                      f"{eigenvalue:.4f} at iter 50 (< 1). Restarting...")
+            x0 = self._initial_parameters(k, attempt, rng)
+            def callback(x):
+                history.append(float(self.cost_function(x, k, beta)))
+            if extension is not None:      # optimisers registered by optional modules
+                result, history = extension(self, k, x0, beta, n_sweeps)
+            else:
+                options = {'maxiter': maxiter}
+                if method.upper() == 'L-BFGS-B':
+                    options.update(ftol=1e-12, gtol=1e-8)
+                result = minimize(lambda x: self.cost_function(x, k, beta) / scale,
+                                  x0, method=method, callback=callback, options=options)
+            params = np.asarray(result.x)
+            if not np.all(np.isfinite(params)) or not np.isfinite(result.fun):
+                self.last_optimization_diagnostics.append({'accepted': False, 'reason': 'nonfinite optimizer result'})
                 continue
-
-            if eigenvalue < 1.0:
-                print(f"\n[Warning] Attempt {attempts} found eigenvalue "
-                      f"{eigenvalue:.4f} (< 1). Restarting...")
-
-        self.optimized_states.append(Statevector(self.ansatz(optimized_params, k)).data)
-        self.eigenvalues.append(eigenvalue)
-
-        return eigenvalue, optimized_params, history
-
-    # ──────────────────────────────────────────────────────────────────────────
-    # Post-processing and visualisation
-    # ──────────────────────────────────────────────────────────────────────────
+            # Re-evaluate without penalties and independently of noisy selection.
+            energy = float(self.cost_function(params, k, 0.0))
+            overlaps = self._mode_overlaps(params, k)
+            residual = None
+            certificate = None
+            if self.simulation == 'statevector':
+                state = Statevector(self.ansatz(params, k)).data
+                residual = float(np.linalg.norm(self.M_dense @ state - energy * state)
+                                 / max(abs(energy), floor))
+            else:
+                residual, certificate = self._shot_residual(params, k, energy, floor, max_attempts)
+            accepted = (np.isfinite(energy) and energy > floor
+                        and all(np.isfinite(v) and v <= overlap_tol for v in overlaps)
+                        and (residual is None or residual <= residual_tol))
+            diag = dict(accepted=bool(accepted), energy=energy, beta=beta,
+                        relative_residual=residual, overlap_bounds=overlaps,
+                        validation_backend=self.simulation, attempt=attempt + 1,
+                        residual_certificate=certificate, eigenpair_residual_checked=residual is not None)
+            self.last_optimization_diagnostics.append(diag)
+            if verbose:
+                print(f"Attempt {attempt+1}: energy={energy:.6g}, residual={residual}, accepted={accepted}")
+            if not accepted:
+                continue
+            if not history:
+                history.append(float(self.cost_function(params, k, beta)))
+            circuit = self.ansatz(params, k)
+            self.optimized_states.append(Statevector(circuit).data)
+            self.optimized_circuits.append(circuit)
+            self.eigenvalues.append(energy)
+            return energy, params, history
+        raise RuntimeError(f'Mode {k} failed validation after {max_attempts} attempts; '
+                           'no state was stored. Inspect last_optimization_diagnostics, '
+                           'or increase the ansatz/budget.')
 
     def reconstruct_field(self, params: np.ndarray, k: int) -> np.ndarray:
         """Reconstructs the 2D field distribution from optimised parameters."""
@@ -443,7 +607,9 @@ class WaveguideModeVQA:
 
     def compute_cutoff_frequency(self, eigenvalue: float) -> float:
         """Computes the cutoff frequency [Hz] from the eigenvalue."""
-        return (self.c * np.sqrt(abs(eigenvalue))) / (2 * np.pi)
+        if not np.isfinite(eigenvalue) or eigenvalue < 0:
+            raise ValueError('A cutoff frequency requires a finite nonnegative eigenvalue.')
+        return (self.c * np.sqrt(eigenvalue)) / (2 * np.pi)
 
     def print_plot_parameters(self, k, eigenvalue, params):
         """Prints summary and plots the field distribution for mode k."""
@@ -488,13 +654,17 @@ class WaveguideModeVQA:
         plt.style.use('seaborn-v0_8-muted')
         field = self.reconstruct_field(params, k)
 
+        # Field amplitude figure
         fig1, ax1 = plt.subplots(figsize=(6, 5))
         im1 = ax1.imshow(field, cmap='jet', interpolation='antialiased',
                          extent=[0, self.Lx * 1e3, 0, self.Ly * 1e3], origin='lower')
         ax1.set_xlabel('x [mm]')
         ax1.set_ylabel('y [mm]')
-        plt.colorbar(im1, ax=ax1, label='Field amplitude', orientation='horizontal')
+        fig1.colorbar(im1, ax=ax1, label='Field amplitude', orientation='horizontal')
+        fig1.tight_layout()
+        fig1.savefig(f"{self.mode_type}_mode{k}.pdf", dpi=300, bbox_inches='tight')
 
+        # Plasma density (model) figure
         if self.plasma_enabled:
             fig2, ax2 = plt.subplots(figsize=(6, 5))
             plasma_2d = self.plasma_potential_flat.reshape(2**self.ny, 2**self.nx)
@@ -504,10 +674,12 @@ class WaveguideModeVQA:
             ax2.set_title('Plasma density Nₑ(x,y)')
             ax2.set_xlabel('x [mm]')
             ax2.set_ylabel('y [mm]')
-            plt.colorbar(im2, ax=ax2, label='Nₑ [m⁻³]', orientation='horizontal')
+            fig2.colorbar(im2, ax=ax2, label='Nₑ [m⁻³]', orientation='horizontal')
+            fig2.tight_layout()
+            fig2.savefig(f"gaussian_model.pdf", dpi=300, bbox_inches='tight')
 
-        plt.tight_layout()
         plt.show()
+
 
     def print_plasma_info(self, eigenvalue):
         """Prints a summary of the plasma configuration and grid parameters."""
@@ -554,3 +726,32 @@ class WaveguideModeVQA:
         plt.legend()
         plt.tight_layout()
         plt.show()
+
+
+def append_incrementer(circuit, qubits):
+    """Exact modular +1 on an LSB-first register, built from (multi-)controlled X
+    gates with no dense unitary instruction. Used by the opt-in
+    ``set_shift_implementation('incrementer')``."""
+    qubits = list(qubits)
+    if not qubits:
+        raise ValueError('Empty register.')
+    for i in range(len(qubits) - 1, 0, -1):
+        if i == 1:
+            circuit.cx(qubits[0], qubits[i])
+        else:
+            circuit.mcx(qubits[:i], qubits[i])
+    circuit.x(qubits[0])
+    return circuit
+
+
+# ── Optional extensions ─────────────────────────────────────────────────────
+# The finite-shot backend lives in src/shot_simulation.py, which is not part of
+# the published code. When present it attaches the shot methods to
+# WaveguideModeVQA and registers extra optimisers; when absent the solver is
+# statevector-only and simulation='shots' raises a RuntimeError.
+_EXTRA_OPTIMIZERS = {}
+_SHOT_BACKEND = False
+if importlib.util.find_spec(__package__ + '.shot_simulation') is not None:
+    from . import shot_simulation as _shot_simulation
+    _shot_simulation.install(WaveguideModeVQA, _EXTRA_OPTIMIZERS)
+    _SHOT_BACKEND = True

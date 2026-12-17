@@ -1,0 +1,29 @@
+[
+  {
+    "branch": 0,
+    "rank": 0,
+    "point": 3,
+    "density": 1.3500000000000005e+18,
+    "reference_GHz": 12.53672259711576,
+    "R_GHz": 11.607330650926194,
+    "fractional_gap": 0.07413356553038715
+  },
+  {
+    "branch": 1,
+    "rank": 1,
+    "point": 8,
+    "density": 3.6e+18,
+    "reference_GHz": 19.234235163766787,
+    "R_GHz": 17.970516406205856,
+    "fractional_gap": 0.06570153410318638
+  },
+  {
+    "branch": 2,
+    "rank": 2,
+    "point": 9,
+    "density": 4.05e+18,
+    "reference_GHz": 20.64743260114244,
+    "R_GHz": 18.96874221579218,
+    "fractional_gap": 0.08130262090103048
+  }
+]

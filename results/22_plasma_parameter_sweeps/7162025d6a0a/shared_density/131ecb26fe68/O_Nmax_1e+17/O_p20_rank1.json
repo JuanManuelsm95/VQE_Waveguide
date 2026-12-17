@@ -1,0 +1,10 @@
+{
+  "kind": "O",
+  "point": 20,
+  "parameter": 1e+17,
+  "branch": 1,
+  "rank": 1,
+  "seed": 24001,
+  "status": "skipped",
+  "reason": "Lower rank failed validation/identification"
+}

@@ -1,0 +1,157 @@
+{
+  "parent_config": {
+    "Lx": 0.015,
+    "Ly": 0.01,
+    "N0_O": 9e+18,
+    "N0_X": 1e+17,
+    "O_GRID": [
+      4,
+      3
+    ],
+    "X_GRID": [
+      3,
+      3
+    ],
+    "alphas": [
+      0.0,
+      0.05,
+      0.1,
+      0.15000000000000002,
+      0.2,
+      0.25,
+      0.30000000000000004,
+      0.35000000000000003,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6000000000000001,
+      0.65,
+      0.7000000000000001,
+      0.75,
+      0.8,
+      0.8500000000000001,
+      0.9,
+      0.9500000000000001,
+      1.0
+    ],
+    "Bfields": [
+      0.0,
+      0.01,
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1,
+      0.11,
+      0.12,
+      0.13,
+      0.14,
+      0.15,
+      0.16,
+      0.17,
+      0.18,
+      0.19,
+      0.2
+    ],
+    "O_markers": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "X_markers": [
+      0.0,
+      0.1,
+      0.2
+    ],
+    "layers": 4,
+    "extra_layers": 1,
+    "O_options": {
+      "max_attempts": 5,
+      "maxiter": 500,
+      "residual_tol": 0.05,
+      "overlap_tol": 0.01
+    },
+    "X_options": {
+      "tol": 0.0001,
+      "max_iter": 30,
+      "maxiter_inner": 400,
+      "n_restarts": 3,
+      "residual_tol": 0.01,
+      "overlap_tol": 0.001
+    },
+    "seed": 22000,
+    "n_modes": 3,
+    "min_target_overlap": 0.95,
+    "source_hashes": {
+      "coldplasma_vqe_waveguide.py": "4591773a0fcd5bb705fa7ad77d8558be2848554a85782c23e7304a633a3421cb",
+      "xmode_tensor_vqe_waveguide.py": "2f2fe543e550bc081273974ade20d5611aa4d99c9a16927d74773463d83da38b",
+      "pinn_warmstart_vqe.py": "3be055d929d585bb8a18c05bc45cc52b443cea3550f99a15696d03fc01af4e06"
+    }
+  },
+  "grids": {
+    "O": [
+      4,
+      3
+    ],
+    "X": [
+      3,
+      3
+    ]
+  },
+  "B0": 0.1,
+  "layers": 8,
+  "O_options": {
+    "max_attempts": 5,
+    "maxiter": 800,
+    "residual_tol": 0.05,
+    "overlap_tol": 0.01
+  },
+  "X_options": {
+    "tol": 0.0001,
+    "max_iter": 30,
+    "maxiter_inner": 600,
+    "n_restarts": 3,
+    "residual_tol": 0.01,
+    "overlap_tol": 0.001
+  },
+  "acceleration_sha256": "acb1765f161745afbc169f7ded099bd7c6bc98de355e8037ee8d459be6224448",
+  "limits": [
+    1e+17,
+    9e+18
+  ],
+  "fractions": [
+    0.0,
+    0.05,
+    0.1,
+    0.15000000000000002,
+    0.2,
+    0.25,
+    0.30000000000000004,
+    0.35000000000000003,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6000000000000001,
+    0.65,
+    0.7000000000000001,
+    0.75,
+    0.8,
+    0.8500000000000001,
+    0.9,
+    0.9500000000000001,
+    1.0
+  ],
+  "marker_fractions": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "tracking_threshold": 0.8,
+  "implementation_version": 2
+}

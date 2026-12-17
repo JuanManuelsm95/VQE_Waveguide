@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "O": "repeat fresh seeds until accepted",
+  "X_target_gap": 0.08,
+  "X_base_depths": [
+    24,
+    32
+  ],
+  "X_maxiter_inner": 2500,
+  "X_restarts": 2,
+  "source_sha256": "7b6f0cbd644a75561f3c56042eea1c0bc5456303ee16804fa0adcc51174fe398"
+}

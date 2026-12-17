@@ -1,0 +1,30 @@
+{
+  "kind": "O",
+  "point": 10,
+  "parameter": 5e+16,
+  "branch": 2,
+  "rank": 2,
+  "seed": 23002,
+  "status": "accepted",
+  "f_GHz": 30.902900487773845,
+  "raw_energy": 419485.3687517835,
+  "frequency_error_pct": 5.096922392810389e-07,
+  "field_residual_pct": 0.01986993891719254,
+  "squared_overlap": 0.999999996775466,
+  "diagnostics": [
+    {
+      "accepted": true,
+      "energy": 419485.3687517835,
+      "beta": 14225627.69198012,
+      "relative_residual": 0.00019869938917192542,
+      "overlap_bounds": [
+        5.4052366972013e-13,
+        2.6178583654101207e-13
+      ],
+      "validation_backend": "statevector",
+      "attempt": 1,
+      "residual_certificate": null,
+      "eigenpair_residual_checked": true
+    }
+  ]
+}

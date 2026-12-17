@@ -1,0 +1,128 @@
+{
+  "kind": "X",
+  "limit": 9e+18,
+  "point": 8,
+  "parameter": 3.6e+18,
+  "branch": 1,
+  "rank": 1,
+  "seed": 920101,
+  "layers_base": 24,
+  "attempt": 1,
+  "status": "accepted",
+  "stage": "near R cutoff",
+  "target": {
+    "branch": 1,
+    "rank": 1,
+    "point": 8,
+    "density": 3.6e+18,
+    "reference_GHz": 19.234235163766787,
+    "R_GHz": 17.970516406205856,
+    "fractional_gap": 0.06570153410318638
+  },
+  "maxiter_inner": 2500,
+  "n_restarts": 2,
+  "initial_state": "previously accepted vacuum VQE; zero-angle identity extension",
+  "bracket_margins": [
+    0.04,
+    0.02,
+    0.01,
+    0.001,
+    1e-06
+  ],
+  "omega": 120852401939.14511,
+  "f_GHz": 19.234257153143503,
+  "raw_energy": 162505.26370109702,
+  "frequency_error_pct": 0.00011432884292080471,
+  "field_residual_pct": 0.005969976787434448,
+  "squared_overlap": 0.9999999991922379,
+  "diagnostics": {
+    "omega": 120852401939.14511,
+    "raw_energy": 162505.26370109702,
+    "relative_residual": 5.969976787434448e-05,
+    "rayleigh_selfconsistency": 3.99321569392353e-06,
+    "gauge_overlap": 6.045235095104903e-15,
+    "validation_backend": "statevector"
+  },
+  "seconds": 66.0533538919999,
+  "frozen_history": [
+    {
+      "omega": 117428568031.73845,
+      "raw_energy": 170087.44730583747,
+      "relative_residual": 0.10857775094339595,
+      "evaluations": 1920
+    },
+    {
+      "omega": 123639384544.02263,
+      "raw_energy": 157304.3161263675,
+      "relative_residual": 0.07515626767042574,
+      "evaluations": 1004
+    },
+    {
+      "omega": 120533976287.88054,
+      "raw_energy": 163150.29583117922,
+      "relative_residual": 0.009277182815713813,
+      "evaluations": 1202
+    },
+    {
+      "omega": 122086680415.95158,
+      "raw_energy": 160107.41939198365,
+      "relative_residual": 0.034580031583515705,
+      "evaluations": 933
+    },
+    {
+      "omega": 121310328351.91606,
+      "raw_energy": 161597.0368436873,
+      "relative_residual": 0.013086285308769006,
+      "evaluations": 987
+    },
+    {
+      "omega": 120922152319.8983,
+      "raw_energy": 162365.4633580412,
+      "relative_residual": 0.0020181002699349625,
+      "evaluations": 861
+    },
+    {
+      "omega": 120728064303.88942,
+      "raw_energy": 162755.79661298194,
+      "relative_residual": 0.0036025507151056222,
+      "evaluations": 811
+    },
+    {
+      "omega": 120825108311.89386,
+      "raw_energy": 162560.11311547508,
+      "relative_residual": 0.0007871472619635234,
+      "evaluations": 875
+    },
+    {
+      "omega": 120873630315.89609,
+      "raw_energy": 162462.65942981097,
+      "relative_residual": 0.0006202150047021993,
+      "evaluations": 673
+    },
+    {
+      "omega": 120849369313.89497,
+      "raw_energy": 162511.35408711105,
+      "relative_residual": 0.00010284875938088791,
+      "evaluations": 770
+    },
+    {
+      "omega": 120861499814.89554,
+      "raw_energy": 162486.99866915046,
+      "relative_residual": 0.0002723878376297902,
+      "evaluations": 828
+    },
+    {
+      "omega": 120855434564.39526,
+      "raw_energy": 162499.1743634877,
+      "relative_residual": 0.0001159649669981698,
+      "evaluations": 643
+    },
+    {
+      "omega": 120852401939.14511,
+      "raw_energy": 162505.26370109705,
+      "relative_residual": 5.969976787434448e-05,
+      "evaluations": 595
+    }
+  ],
+  "selected_bracket_margin": 0.04
+}

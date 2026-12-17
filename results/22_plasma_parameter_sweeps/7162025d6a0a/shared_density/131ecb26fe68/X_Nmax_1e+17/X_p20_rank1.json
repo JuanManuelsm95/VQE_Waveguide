@@ -1,0 +1,23 @@
+{
+  "kind": "X",
+  "point": 20,
+  "parameter": 1e+17,
+  "branch": 1,
+  "rank": 1,
+  "seed": 124001,
+  "status": "accepted",
+  "f_GHz": 15.025679711603775,
+  "raw_energy": 99169.64596520456,
+  "frequency_error_pct": 0.001517573022751863,
+  "field_residual_pct": 0.8590876421816385,
+  "squared_overlap": 0.9999959042358789,
+  "diagnostics": {
+    "omega": 94409129994.33525,
+    "raw_energy": 99169.64596520456,
+    "relative_residual": 0.008590876421816385,
+    "rayleigh_selfconsistency": 1.8011478180306838e-05,
+    "gauge_overlap": 2.1080773033994046e-09,
+    "validation_backend": "statevector",
+    "accepted": true
+  }
+}

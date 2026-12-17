@@ -1,0 +1,18 @@
+{
+  "layers": 12,
+  "O_options": {
+    "max_attempts": 8,
+    "maxiter": 1800,
+    "residual_tol": 0.05,
+    "overlap_tol": 0.01
+  },
+  "X_options": {
+    "tol": 0.0001,
+    "max_iter": 30,
+    "maxiter_inner": 1400,
+    "n_restarts": 4,
+    "residual_tol": 0.01,
+    "overlap_tol": 0.001
+  },
+  "seed_offset": 500000
+}

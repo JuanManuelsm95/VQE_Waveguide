@@ -205,3 +205,7 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Paper provenance that the generic *.log rule above would hide
+# run.log is the only record of rejected-start residuals (Sec. 4.4).
+!results/**/run.log

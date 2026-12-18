@@ -1,7 +1,7 @@
 # VQE Waveguide
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![CI](https://github.com/Lyse9195/VQE_Waveguide/actions/workflows/ci.yml/badge.svg)](https://github.com/Lyse9195/VQE_Waveguide/actions/workflows/ci.yml)
+[![CI](https://github.com/JuanManuelsm95/VQE_Waveguide/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanManuelsm95/VQE_Waveguide/actions/workflows/ci.yml)
 
 A variational quantum eigensolver (VQE) for the electromagnetic cutoff modes
 of rectangular waveguides, empty or filled with a cold magnetised plasma,
@@ -539,7 +539,7 @@ If you use this code, please cite the paper:
 }
 ```
 
-and the repository: <https://github.com/Lyse9195/VQE_Waveguide>.
+and the repository: <https://github.com/JuanManuelsm95/VQE_Waveguide>.
 
 ## License
 

@@ -12,7 +12,7 @@ for kind,count in [('O',9),('X',6)]:
     assert len(selected)==count
     lines=[f'{kind}-MODE PAPER FIGURE: EXACT SAVED VQE RUNS',
         f'Figure: {kind}_density_sweep_high_density_paper',f'Accepted markers: {count}',
-        f'Source directory: {BASE}',
+        f'Source directory: {BASE.relative_to(ROOT).as_posix()}',
         'This is a transcription of saved results, not a new optimization or interpolation.',
         'Simulation: noiseless statevector Ry/CX VQE, L-BFGS-B, exact dense expectations and adjoint gradients.',
         'X uses classical lower eigenmodes for deflation; targeted X runs use prior vacuum VQE warm starts.',

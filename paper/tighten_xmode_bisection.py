@@ -1,7 +1,7 @@
 """Re-derive the Table 1 X modes with a tightened outer bisection.
 
-Two defects in manuscript v12 motivate this, both found by checking it
-against the run archives:
+Two defects in the X rows as first reported motivate this, both found by
+checking them against the run archives:
 
 1. The Sec. 3.3 stopping rule, (w_u - w_l)/w_u < 5e-4, resolves the frequency
    only to +-2.5e-4 relative (+-0.025%). The reported X frequency errors are

@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "VQE Waveguide: a variational quantum eigensolver for waveguide modes in cold magnetised plasma"
+type: software
+authors:
+  - family-names: "Sánchez Melián"
+    given-names: "Juan Manuel"
+    affiliation: "Barcelona Supercomputing Center"
+version: "1.0"
+date-released: "2026-12-18"
+license: MIT
+repository-code: "https://github.com/JuanManuelsm95/VQE_Waveguide"
+keywords:
+  - variational quantum eigensolver
+  - waveguide
+  - cold plasma
+  - extraordinary mode
+  - finite differences
+  - qiskit
+preferred-citation:
+  type: article
+  title: "A variational quantum eigensolver for electromagnetic modes in cold-plasma-filled waveguides"
+  authors:
+    - family-names: "Sánchez Melián"
+      given-names: "J. M."
+      affiliation: "Barcelona Supercomputing Center"
+    - family-names: "Amor Roca"
+      given-names: "G."
+      affiliation: "Universitat Politècnica de Catalunya"
+    - family-names: "Mantsinen"
+      given-names: "M. J."
+      affiliation: "Barcelona Supercomputing Center; ICREA"
+    - family-names: "Cabrera"
+      given-names: "E."
+      affiliation: "Universitat Autònoma de Barcelona"
+  year: 2026
+  url: "https://arxiv.org/abs/2612.26737"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.26737"
+      description: "arXiv preprint"

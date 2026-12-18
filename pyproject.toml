@@ -30,8 +30,8 @@ notebooks = ["jupyter>=1.0", "ipykernel>=6.0", "nbformat>=5.9", "nbclient>=0.9"]
 dev = ["pytest>=7.0"]
 
 [project.urls]
-Homepage = "https://github.com/Lyse9195/VQE_Waveguide"
-Repository = "https://github.com/Lyse9195/VQE_Waveguide"
+Homepage = "https://github.com/JuanManuelsm95/VQE_Waveguide"
+Repository = "https://github.com/JuanManuelsm95/VQE_Waveguide"
 
 # The importable package is the existing ``src`` directory, so that
 # ``from src import WaveguideModeVQA`` keeps working in the notebooks.

@@ -1,7 +1,7 @@
 X-MODE PAPER FIGURE: EXACT SAVED VQE RUNS
 Figure: X_density_sweep_high_density_paper
 Accepted markers: 6
-Source directory: /home/juanma/TFM/VQE_Waveguide/results/22_plasma_parameter_sweeps/7162025d6a0a/shared_density/131ecb26fe68
+Source directory: results/22_plasma_parameter_sweeps/7162025d6a0a/shared_density/131ecb26fe68
 This is a transcription of saved results, not a new optimization or interpolation.
 Simulation: noiseless statevector Ry/CX VQE, L-BFGS-B, exact dense expectations and adjoint gradients.
 X uses classical lower eigenmodes for deflation; targeted X runs use prior vacuum VQE warm starts.

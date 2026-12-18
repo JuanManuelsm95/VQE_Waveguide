@@ -60,7 +60,7 @@ same signature), so it plugs straight into the existing helpers::
                           plasma_density=1e17, predictor=pinn)
     solver.optimize_mode(k=0)
 
-Author : Juan Manuel (+ Claude)
+Author : Juan Manuel
 License: MIT
 """
 

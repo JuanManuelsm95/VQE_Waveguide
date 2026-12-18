@@ -1,0 +1,56 @@
+{
+  "x0": {
+    "omega": 63691868811.82701,
+    "raw_energy": 45123.77568199936,
+    "relative_residual": 0.007499612787822965,
+    "rayleigh_selfconsistency": 0.000278910862213242,
+    "gauge_overlap": 6.861533401590053e-11,
+    "validation_backend": "statevector"
+  },
+  "x1": {
+    "omega": 94411361653.77524,
+    "raw_energy": 99168.46772243637,
+    "relative_residual": 0.00496047648180483,
+    "rayleigh_selfconsistency": 7.716560548584982e-05,
+    "gauge_overlap": 6.801686898860597e-12,
+    "validation_backend": "statevector"
+  },
+  "x2": {
+    "omega": 112909533896.95532,
+    "raw_energy": 141872.85884052547,
+    "relative_residual": 0.0031975600208885954,
+    "rayleigh_selfconsistency": 0.00018306500212439595,
+    "gauge_overlap": 4.680664367842441e-11,
+    "validation_backend": "statevector"
+  },
+  "vacuum0": {
+    "relative_residual": 0.0005647128185845858,
+    "raw_energy": 141158.3620422267,
+    "cached_energy": 141158.3620422267
+  },
+  "vacuum1": {
+    "relative_residual": 0.00030321428237590277,
+    "raw_energy": 270650.5525614726,
+    "cached_energy": 270650.5525614726
+  },
+  "vacuum2": {
+    "relative_residual": 5.319605726551991e-05,
+    "raw_energy": 418627.48217089113,
+    "cached_energy": 418627.48217089113
+  },
+  "plasma0": {
+    "relative_residual": 0.0034153447791003435,
+    "raw_energy": 333969.34729875834,
+    "cached_energy": 333969.34729875834
+  },
+  "plasma1": {
+    "relative_residual": 0.004262498543517289,
+    "raw_energy": 417923.5785183219,
+    "cached_energy": 417923.5785183219
+  },
+  "plasma2": {
+    "relative_residual": 0.009330687499694672,
+    "raw_energy": 565686.5214629208,
+    "cached_energy": 565686.5214629208
+  }
+}

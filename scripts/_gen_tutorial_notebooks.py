@@ -1,4 +1,4 @@
-"""Generate the tutorial notebooks 01-04.
+"""Generate the tutorial notebooks 01-03.
 
     python scripts/_gen_tutorial_notebooks.py           # write the ones that do not exist
     python scripts/_gen_tutorial_notebooks.py --force   # overwrite, discarding outputs
@@ -576,178 +576,14 @@ start is low there, so the recorded runs use several starts per mode and report
 the best accepted one; `paper/refine_xmode_paper.py` does exactly that and
 keeps every attempt.
 
-**Next:** `04_warm_starts.ipynb`, on choosing better initial angles than random
-ones.''',
-]
-
-# ──────────────────────────────────────────────────────────────── 04 warm starts
-NB04 = [
-r'''MD:# 04 — Warm starts: better first guesses than random angles
-
-A VQE run starts from random angles, and a random start can land in the basin
-of the wrong mode (notebooks 01 and 02 show it happening). This notebook tries
-four ways of choosing the starting angles, implemented in `src/`.
-
-| method | module | what it needs as input |
-|---|---|---|
-| supervised network | `ml_warmstart_vqe.py` | grid, density, **exact target eigenvalue**; trained on recorded VQE solutions |
-| physics-informed network (PINN) | `pinn_warmstart_vqe.py` | grid, density, **exact target eigenvalue**; trained on the energy itself, no labels |
-| one PINN for all grids | `global_pinn_warmstart.py` | as above, plus a trained source grid |
-| state prolongation | `transfer_warmstart.py` | a solved **coarser grid** — nothing exact |
-
-**Read the third column first.** The three network predictors take the exact
-eigenvalue of the target matrix as an input feature, so they are not
-independent of the classical answer, and their results here are not evidence of
-a speed-up. Only prolongation is oracle-free. **No recorded run uses any of
-them;** a few X-mode scan points start from a previously solved vacuum VQE state
-instead (`scripts/refine_density_vqe.py`).
-
-Each method is scored on two numbers for the **starting** state, before any
-optimisation: the energy relative to the target, `E/λ` (1 is perfect), and the
-fidelity with the exact eigenvector, `F` (1 is perfect).
-
-Runs in about five minutes.''',
-SETUP % '''from scipy.optimize import minimize
-from src import WarmStartPredictor, benchmark_warmstart, PINNWarmStartPredictor, GlobalPINNPredictor
-from src.pinn_warmstart_vqe import ansatz_statevector, build_problem
-from src.transfer_warmstart import ProlongationWarmStart
-from scripts.plasma_sweep_statevector import DenseOrdinarySweepVQA
-
-BETA = 4e5          # deflation weight used by the warm-start problems
-
-
-def problem(nx, ny, n_layers, ne, mode_type='TM', k=0):
-    """Energy function, exact eigenvalue and exact eigenvector for one configuration."""
-    prob, lam = build_problem(nx, ny, n_layers, mode_type, k, ne, 'HEA', BETA, Lx=LX, Ly=LY)
-    w, v = np.linalg.eigh(prob.M)
-    return prob, lam, v[:, int(np.argmin(np.abs(w - lam)))]
-
-
-def score(prob, lam, vec, theta):
-    psi = ansatz_statevector(theta, prob.n, prob.n_layers, prob.ansatz_type)
-    return {'E/λ': float(np.real(np.vdot(psi, prob.M @ psi))) / lam,
-            'F': float(abs(np.vdot(vec, psi))**2)}
-
-
-def random_score(prob, lam, vec, n=20, seed=0):
-    rng = np.random.default_rng(seed)
-    s = pd.DataFrame([score(prob, lam, vec, rng.uniform(-np.pi, np.pi, prob.n_params)) for _ in range(n)])
-    return s.median().to_dict()''',
-r'''MD:## 1. Supervised network
-
-`WarmStartPredictor` trains one small network per configuration on angles from
-earlier converged runs (`data/warmstart_data.json`); the trained networks are in
-`warmstart_models/`. Here: the 4 × 4 grid with two layers, TM mode 0, in vacuum.''',
-r'''np.random.seed(0)
-ml = WarmStartPredictor(data_path=str(ROOT / 'data/warmstart_data.json'),
-                        model_dir=str(ROOT / 'warmstart_models'))
-prob, lam, vec = problem(2, 2, 2, 0.0)
-theta = ml.predict(2, 2, 2, 'TM', 0, 0.0, target_eigenvalue=lam, noise_std=0.0)
-pd.DataFrame({'random (median of 20)': random_score(prob, lam, vec),
-              'supervised prediction': score(prob, lam, vec, theta)}).T''',
-r'''MD:`benchmark_warmstart` then optimises from each kind of start (finite-difference
-L-BFGS-B, as in the base class). Compare the final eigenvalue as well as the
-iteration count: a random start can converge to an excited mode, and a
-prediction this far from the target does not necessarily save iterations.''',
-r'''np.random.seed(1)
-bench = benchmark_warmstart(ml, 2, 2, 2, 'TM', 0, 0.0, n_trials=3)
-print('exact mode-0 eigenvalue:', round(lam, 4))''',
-r'''MD:## 2. Physics-informed network
-
-`PINNWarmStartPredictor` needs no recorded solutions. Its loss is the circuit
-energy itself (the Rayleigh quotient of the predicted angles), so it learns from
-the operator directly. Train it on four densities and test it on a fifth it has
-not seen:''',
-r'''t0 = time.time()
-pinn = PINNWarmStartPredictor(seed=0, Lx=LX, Ly=LY)
-pinn.train([(2, 2, 4, 'TM', 0, ne) for ne in (0.0, 1e17, 1e18, 1e19)], verbose=False)
-print(f'training: {time.time() - t0:.0f} s')
-
-prob, lam, vec = problem(2, 2, 4, 5e17)
-theta = pinn.predict(2, 2, 4, 'TM', 0, 5e17, target_eigenvalue=lam)
-pd.DataFrame({'random (median of 20)': random_score(prob, lam, vec),
-              'PINN prediction': score(prob, lam, vec, theta)}).T''',
-r'''MD:## 3. Moving to a finer grid: angles do not transfer, states do
-
-A network that outputs angles for one grid cannot serve a larger grid: the
-number of angles changes, and the same angles mean a different state on more
-qubits. `ProlongationWarmStart` works in **state space** instead: it takes the
-field solved on the coarse grid, interpolates it onto the fine grid, and fits
-the fine-grid circuit to that field. No exact information about the fine grid
-is used.''',
-r'''NE = 1e18
-coarse = DenseOrdinarySweepVQA(2, 2, 4, mode_type='TM', Lx=LX, Ly=LY, plasma_density=NE)
-_, params_coarse, _ = coarse.optimize_mode(0, seed=1, verbose=False)
-fine = DenseOrdinarySweepVQA(3, 3, 6, mode_type='TM', Lx=LX, Ly=LY, plasma_density=NE)
-
-t0 = time.time()
-theta_fine, fit = ProlongationWarmStart(seed=0).predict(fine, 0, params_coarse, coarse)
-print(f'4x4 -> 8x8: fitted to the prolonged field with fidelity {fit:.6f} in {time.time() - t0:.0f} s')
-
-prob, lam, vec = problem(3, 3, 6, NE)
-start = pd.DataFrame({'random (median of 20)': random_score(prob, lam, vec),
-                      'prolonged from 4x4': score(prob, lam, vec, theta_fine)}).T
-start''',
-r'''MD:How much optimisation does that start save? Run L-BFGS-B to convergence
-from the prolonged start and from five random starts, with exact gradients:''',
-r'''def converge(theta0):
-    # prob.energy is already divided by λ (it is E/λ plus the deflation term)
-    hist = [prob.energy(theta0)]
-    minimize(lambda t: prob.grad(t)[1], theta0, jac=lambda t: prob.grad(t)[0], method='L-BFGS-B',
-             callback=lambda t: hist.append(prob.energy(t)), options={'maxiter': 500})
-    return np.abs(np.array(hist) - 1)
-
-rng = np.random.default_rng(3)
-fig, ax = plt.subplots(figsize=(6, 3.4))
-for i in range(5):
-    ax.semilogy(converge(rng.uniform(-np.pi, np.pi, prob.n_params)), color='0.6', lw=1,
-                label='random starts' if i == 0 else None)
-ax.semilogy(converge(theta_fine), color='C3', lw=2, label='prolonged from 4x4')
-ax.set(xlabel='L-BFGS-B iteration', ylabel='|E − λ| / λ', title='8 x 8 grid, TM mode 0, N_e = 10¹⁸ m⁻³')
-ax.legend(fontsize=8)
-plt.show()''',
-r'''MD:## 4. One network for every grid
-
-`GlobalPINNPredictor` shares one network across grid sizes, describing each
-angle by its position in the circuit rather than by its index. The trained model
-in `pinn_models/` saw grids up to 8 × 8 and five densities. Here it is asked for
-an **unseen** grid (8 × 16) at an unseen density.
-
-Predicting the angles directly does not work on unseen grids, for the reason
-given in section 3. `predict_prolonged` predicts on the largest trained grid and
-then prolongs the state, as above.''',
-r'''import os
-gp = GlobalPINNPredictor(seed=8, Lx=LX, Ly=LY,
-                         model_path=os.path.relpath(ROOT / 'pinn_models/global_pinn_eval_qdepth_2.joblib'))
-nx, ny, ne = 3, 4, 5e17
-prob, lam, vec = problem(nx, ny, nx + ny, ne)
-t0 = time.time()
-direct = gp.predict(nx, ny, nx + ny, 'TM', 0, ne, target_eigenvalue=lam)
-prolonged, _ = gp.predict_prolonged(nx, ny, nx + ny, 'TM', 0, ne, target_eigenvalue=lam,
-                                    polish_source_steps=10)
-print(f'{time.time() - t0:.0f} s')
-pd.DataFrame({'random (median of 20)': random_score(prob, lam, vec),
-              'direct prediction': score(prob, lam, vec, direct),
-              'predicted + prolonged': score(prob, lam, vec, prolonged)}).T''',
-r'''MD:## What to take from this
-
-* The supervised network's start is only modestly better than random, and saves
-  no iterations here. The PINN's start is close to exact on a density it never
-  saw — but it was told the exact eigenvalue, so this does not show that it
-  would help when the answer is unknown.
-* Across grids, **state prolongation** is what works, and it is the one method
-  here that uses no exact information about the target. On the 8 × 8 grid it
-  converged in about 40 iterations, while four of five random starts stalled far
-  from the mode.
-* In the recorded runs, success depended on circuit depth and on trying several
-  random starts, not on the starting angles.''',
+**Next:** `04_plasma_parameter_sweeps.ipynb` runs these solvers at the paper's
+grid sizes and depths, across densities and magnetic fields.''',
 ]
 
 NOTEBOOKS = {
     '01_vacuum_modes.ipynb': NB01,
     '02_ordinary_modes.ipynb': NB02,
     '03_extraordinary_modes.ipynb': NB03,
-    '04_warm_starts.ipynb': NB04,
 }
 
 

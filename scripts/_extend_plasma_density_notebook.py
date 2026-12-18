@@ -449,7 +449,7 @@ print('Original experiments preserved. Added density outputs:',DOUT)
 
 if __name__=='__main__':
     root=Path(__file__).resolve().parents[1]
-    path=root/'notebooks/05_plasma_parameter_sweeps.ipynb'
+    path=root/'notebooks/04_plasma_parameter_sweeps.ipynb'
     nb=nbf.read(path,as_version=4)
     title='## Shared-density sweeps for both operators (added comparison)'
     if any(c.cell_type=='markdown' and c.source.startswith(title) for c in nb.cells):

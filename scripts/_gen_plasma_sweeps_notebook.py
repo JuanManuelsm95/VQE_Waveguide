@@ -1,4 +1,4 @@
-"""Generate notebook 05: physical parameter sweeps at fixed spatial resolution.
+"""Generate notebook 04: physical parameter sweeps at fixed spatial resolution.
 
 The notebook was numbered 22 when its runs were recorded, which is why its
 results directory is still results/22_plasma_parameter_sweeps/.
@@ -14,7 +14,7 @@ md, code = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
 cells = []
 def M(s): cells.append(md(s))
 def C(s): cells.append(code(s))
-M(r'''# 05 — Plasma parameter sweeps: ordinary and extraordinary cutoff modes
+M(r'''# 04 — Plasma parameter sweeps: ordinary and extraordinary cutoff modes
 
 This notebook asks how plasma loading and magnetization change the first three cutoff modes of a 15 × 10 mm PEC waveguide. Geometry, grid and Gaussian widths stay fixed.
 
@@ -414,7 +414,7 @@ from _extend_plasma_density_notebook import density_cells
 cells.extend(density_cells())
 nb=nbf.v4.new_notebook(cells=cells,metadata={'kernelspec':{'display_name':'Python 3 (.venv)','language':'python','name':'python3'},'language_info':{'name':'python'}})
 root=Path(__file__).resolve().parents[1]
-path=root/'notebooks/05_plasma_parameter_sweeps.ipynb'
+path=root/'notebooks/04_plasma_parameter_sweeps.ipynb'
 nbf.validate(nb)
 if path.exists() and '--force' not in sys.argv:
     raise SystemExit(f'{path} exists and holds executed outputs and manual edits; '

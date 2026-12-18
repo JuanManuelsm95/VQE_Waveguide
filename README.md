@@ -31,7 +31,6 @@ physics and the results are explained in the paper. This README explains the
 - [Run archives, `results/`](#run-archives-results)
 - [Paper pipelines, `paper/`](#paper-pipelines-paper)
 - [Notebooks](#notebooks)
-- [Warm-start modules and their data](#warm-start-modules-and-their-data)
 - [Tests and CI](#tests-and-ci)
 - [Reproducibility notes](#reproducibility-notes)
 - [Scope and limits](#scope-and-limits)
@@ -78,17 +77,14 @@ reference is the exact eigenpair of that matrix, not a continuum formula.
 │   ├── xmode_tensor_vqe_waveguide.py XModeTensorVQA: tensor X mode + bisection
 │   ├── reduced_basis_waveguide.py    sparse O-mode operator (fine-grid reference)
 │   ├── budgeted_optimization.py      L-BFGS-B multistart with a hard call cap
-│   ├── pinn_warmstart_vqe.py         PINN warm start + fast exact simulator
-│   ├── ml_warmstart_vqe.py           supervised MLP warm start
-│   ├── physical_warmstart.py         physical-input warm start
-│   ├── transfer_warmstart.py         cross-grid warm start
-│   └── global_pinn_warmstart.py      one PINN across grid sizes
+│   ├── pinn_warmstart_vqe.py         fast exact circuit simulator (ansatz_statevector)
+│   ├── ml_warmstart_vqe.py           } imported by pinn_warmstart_vqe.py; see
+│   └── physical_warmstart.py         } "The simulator module" below
 ├── scripts/                 the subclasses and drivers that produced the runs
 ├── results/                 recorded run archives (content-addressed)
 ├── paper/                   figure/table pipelines, figure data, submitted figures
-├── notebooks/               tutorial notebooks 01–04 + the paper sweeps (05)
-├── tests/                   pytest suite (59 tests)
-├── data/, warmstart_models*/, pinn_models/   warm-start training data and models
+├── notebooks/               tutorial notebooks 01–03 + the paper sweeps (04)
+├── tests/                   pytest suite (44 tests)
 ├── figures/                 README images
 ├── requirements.txt         loose runtime requirements
 ├── requirements-paper.txt   exact versions used for the recorded runs
@@ -271,13 +267,19 @@ starts under one shared, hard cap on objective calls, including partial
 finite-difference gradients. It is used by `XModeTensorVQA` when
 `max_evaluations_inner` is set, for fair comparisons between methods.
 
-### Warm-start modules
+### The simulator module, `pinn_warmstart_vqe.py`
 
-`pinn_warmstart_vqe.py`, `ml_warmstart_vqe.py`, `physical_warmstart.py`,
-`transfer_warmstart.py` and `global_pinn_warmstart.py` are covered
-[below](#warm-start-modules-and-their-data). One function in them is used by
-the production solvers: `pinn_warmstart_vqe.ansatz_statevector`, a fast exact
-NumPy simulator of the same circuit.
+`ansatz_statevector(params, n, n_layers)` simulates the solver's `Ry + CX`
+circuit exactly in NumPy, much faster than building it in Qiskit. The X-mode
+solver, the adjoint-gradient classes in `scripts/` and the grid study all use it.
+
+The module's name is historical. It was written for a physics-informed
+warm-start network, which it still contains, and it imports two helpers from
+`ml_warmstart_vqe.py`, which in turn imports `physical_warmstart.py`. Those
+warm-start predictors are not used anywhere and are not exported. The three
+files are kept **unchanged** because their SHA-256 hashes are recorded in the
+run archives (see [Run archives](#run-archives-results)); for the same reason
+the package still depends on scikit-learn and joblib.
 
 ---
 
@@ -327,11 +329,11 @@ The other scripts drive or post-process the runs:
 
 | Script | Role |
 |---|---|
-| `refine_density_vqe.py` | targeted deeper re-runs for notebook 05: fresh starts that freeze only already-validated lower modes. `NearCutoffXSweepVQA` adds a guarded lower bracket and a vacuum-VQE warm start for X points near the R cutoff. `--base <run dir> [--only ...]` |
+| `refine_density_vqe.py` | targeted deeper re-runs for notebook 04: fresh starts that freeze only already-validated lower modes. `NearCutoffXSweepVQA` adds a guarded lower bracket and a vacuum-VQE warm start for X points near the R cutoff. `--base <run dir> [--only ...]` |
 | `export_paper_density_runs.py` | transcribes the accepted runs of the density archive to text at full precision, without re-running anything |
-| `_gen_plasma_sweeps_notebook.py`, `_extend_plasma_density_notebook.py` | generate `notebooks/05_plasma_parameter_sweeps.ipynb` |
-| `_run_density_notebook.py` | executes notebook 05, saving outputs even if a long cell fails |
-| `_gen_tutorial_notebooks.py`, `_run_notebook.py` | write and execute the tutorial notebooks 01–04 |
+| `_gen_plasma_sweeps_notebook.py`, `_extend_plasma_density_notebook.py` | generate `notebooks/04_plasma_parameter_sweeps.ipynb` |
+| `_run_density_notebook.py` | executes notebook 04, saving outputs even if a long cell fails |
+| `_gen_tutorial_notebooks.py`, `_run_notebook.py` | write and execute the tutorial notebooks 01–03 |
 
 ---
 
@@ -349,7 +351,7 @@ one-line-per-attempt summary.
 
 | Archive | What it holds |
 |---|---|
-| `22_plasma_parameter_sweeps/7162025d6a0a/` | notebook 05's density and field sweeps for vacuum, O and X, with the classical references. `shared_density/131ecb26fe68/` holds the refined runs and `vqe_diagnostics_with_refinement.csv`, one row per accepted, skipped or failed run. |
+| `22_plasma_parameter_sweeps/7162025d6a0a/` | notebook 04's density and field sweeps for vacuum, O and X, with the classical references. `shared_density/131ecb26fe68/` holds the refined runs and `vqe_diagnostics_with_refinement.csv`, one row per accepted, skipped or failed run. |
 | `xmode_paper_refinement/f61d1e85d041/` | the X-mode multistart: 16 random starts each for modes 0 and 1 (8 at 12 and 8 at 16 base layers) and one for mode 2. Every attempt is recorded, accepted or not. |
 | `xmode_scan_tight_bisection/7965045abfea/` | the X density-scan points, re-solved at a tight bisection |
 | `vqe_grids/26fc42bb3e00/` | the grid study: ten repeated solve sequences per case, across grid sizes and densities. Files are named by job: `O_<nx>_<ny>_<N0/10¹⁸>_<repeat>`, `X_<k>_3_<N0/10¹⁸>_<repeat>`, and `long_5_4_9_<repeat>` for the 6000-iteration O re-runs. |
@@ -435,24 +437,23 @@ tabulated outputs. `paper/vqe_grids/README.md` documents their columns.
 
 ## Notebooks
 
-Notebooks 01–04 are a tutorial: small versions of what the repository does at
+Notebooks 01–03 are a tutorial: small versions of what the repository does at
 scale, on an 8 × 4 grid (5 qubits, 6 for the X mode). They run in minutes, and
 every number they print is checked against the exact eigenpairs of the same
-discrete operator. Notebook 05 produced the recorded density runs.
+discrete operator. Notebook 04 produced the recorded density runs.
 
 | Notebook | What it shows | Runtime |
 |---|---|---|
 | `01_vacuum_modes.ipynb` | The operator and its wall conditions; the classical reference and its distance from the continuum (second-order grid convergence); one solve with the base class, then TM and TE modes with the production subclass; checking which exact mode each VQE state is. | < 1 min |
 | `02_ordinary_modes.ipynb` | Uniform plasma as an exact shift; a Gaussian plasma at `9 × 10¹⁸ m⁻³`; a solve that converges to the *wrong* mode with a tiny residual; a solve the solver refuses; a density sweep; VQE error versus discretisation error. | < 1 min |
 | `03_extraordinary_modes.ipynb` | Stix parameters and the R cutoff; checks on the complex Hermitian operator and its realification; the nonlinear eigenproblem; the variational bisection; complex fields. | ≈ 4 min |
-| `04_warm_starts.ipynb` | The four warm-start methods of `src/`, scored on their starting states. States which of them use the exact eigenvalue as an input. | ≈ 5 min |
-| `05_plasma_parameter_sweeps.ipynb` | **The producer of the density archive.** Density and magnetic-field sweeps for vacuum, O and X with the production solvers, executed. | hours |
+| `04_plasma_parameter_sweeps.ipynb` | **The producer of the density archive.** Density and magnetic-field sweeps for vacuum, O and X with the production solvers, executed. | hours |
 
 The tutorial notebooks are written by `scripts/_gen_tutorial_notebooks.py` and
 executed with `python scripts/_run_notebook.py notebooks/<name>.ipynb`. The
 generator does not overwrite an existing notebook unless given `--force`.
 
-Notebook 05 was numbered 22 when its runs were recorded, so its results
+Notebook 04 was numbered 22 when its runs were recorded, so its results
 directory is still `results/22_plasma_parameter_sweeps/`. It is generated by
 `scripts/_gen_plasma_sweeps_notebook.py` (with
 `scripts/_extend_plasma_density_notebook.py`) and executed with
@@ -467,33 +468,11 @@ directory is still `results/22_plasma_parameter_sweeps/`. It is generated by
 
 ---
 
-## Warm-start modules and their data
-
-Before the production runs, several ways of choosing better initial angles than
-random ones were explored. The modules remain, because the production code
-imports one of them and the tests cover them:
-
-| Module | Idea | Data |
-|---|---|---|
-| `ml_warmstart_vqe.py` | supervised MLP per configuration, predicting angles from the problem parameters. **Its legacy predictor takes an exact classical eigenvalue as an input feature, so it is not an independent speedup.** | `data/warmstart_*.json`, `warmstart_models*/` |
-| `pinn_warmstart_vqe.py` | label-free physics-informed network trained on the Rayleigh quotient (NumPy only). Also exports `ansatz_statevector`, the fast simulator used by the production solvers. | — |
-| `physical_warmstart.py` | supervised predictor that uses physical inputs only and never the target spectrum, with explicit model provenance | — |
-| `transfer_warmstart.py` | cross-grid transfer. Transferring **parameters** fails; prolonging the **state** from a coarser grid works. | — |
-| `global_pinn_warmstart.py` | one PINN for all grid sizes. Unseen grids need `predict_prolonged`. | `pinn_models/` |
-
-Notebook 04 tries all of them. Note that the PINN predictors also take the exact
-target eigenvalue as an input feature; only state prolongation is oracle-free.
-None of the reported runs uses an ML warm start. Some X density-scan points
-start from a previously accepted **vacuum VQE** state instead (see
-`scripts/refine_density_vqe.py`).
-
----
-
 ## Tests and CI
 
 ```bash
 pip install -e ".[dev]"
-pytest                                                   # all 59 tests
+pytest                                                   # all 44 tests
 pytest --deselect tests/test_xmode_tensor.py::test_selfconsistent_vqe_matches_classical   # fast run
 ```
 
@@ -506,7 +485,6 @@ pytest --deselect tests/test_xmode_tensor.py::test_selfconsistent_vqe_matches_cl
 | `test_reduced_basis.py` | sparse operator vs dense operator; reduced-basis residuals |
 | `test_plasma_sweep_statevector.py` | the adjoint simulator against circuit energies and gradients |
 | `test_targeted_density_refinement.py` | the targeted re-run logic of `refine_density_vqe.py` |
-| `test_pinn_warmstart.py`, `test_global_pinn.py` | the PINN warm starts |
 
 One test, `test_selfconsistent_vqe_matches_classical`, runs a real nested
 bisection-plus-VQE solve and takes about 5 minutes. The full suite takes

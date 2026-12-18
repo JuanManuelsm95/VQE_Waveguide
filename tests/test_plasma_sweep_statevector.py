@@ -1,4 +1,4 @@
-"""Validate the analytic simulation used by notebook 05 (formerly 22) against circuit energies."""
+"""Validate the analytic simulation used by notebook 04 (formerly 22) against circuit energies."""
 import numpy as np
 from qiskit.quantum_info import Statevector
 from scripts.plasma_sweep_statevector import energy_gradient, DenseOrdinarySweepVQA, AdjointXSweepVQA

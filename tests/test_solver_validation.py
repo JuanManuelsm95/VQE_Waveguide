@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy.optimize import OptimizeResult
 from qiskit.quantum_info import Statevector
-from src import WaveguideModeVQA, WarmStartVQA
+from src import WaveguideModeVQA
 
 
 def constant_params(s):
@@ -55,16 +55,6 @@ def test_invalid_eigenvalues_cannot_be_hidden_by_frequency_conversion(value):
     s = WaveguideModeVQA(2, 2, 2)
     with pytest.raises(ValueError):
         s.compute_cutoff_frequency(value)
-
-
-def test_warm_start_uses_shared_solver_and_stores_preparation_circuit():
-    class Predictor:
-        def predict(self, **kw):
-            return np.random.default_rng(0).uniform(-np.pi, np.pi, 8)
-    s = WarmStartVQA(2, 2, 2, predictor=Predictor())
-    s.optimize_mode(0, verbose=False)
-    assert len(s.optimized_circuits) == 1
-    assert s.last_optimization_diagnostics[-1]['accepted']
 
 
 def test_excited_mode_returns_raw_energy_not_optimizer_objective(monkeypatch):

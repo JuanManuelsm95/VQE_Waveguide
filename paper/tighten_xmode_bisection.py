@@ -1,6 +1,7 @@
 """Re-derive the Table 1 X modes with a tightened outer bisection.
 
-Two defects in v12 motivate this, both found by paper/verify_paper12.py:
+Two defects in manuscript v12 motivate this, both found by checking it
+against the run archives:
 
 1. The Sec. 3.3 stopping rule, (w_u - w_l)/w_u < 5e-4, resolves the frequency
    only to +-2.5e-4 relative (+-0.025%). The reported X frequency errors are
@@ -42,7 +43,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from paper.verify_paper12 import gaussian_Ne, LX, LY, XREFINE   # noqa: E402
+LX, LY = 0.015, 0.010                                  # guide cross-section [m]
+XREFINE = ROOT / "results/xmode_paper_refinement/f61d1e85d041"   # Table 1 X runs
+
+
+def gaussian_Ne(N0):
+    """Gaussian density profile, centred, sigma = L/4 (paper Eq. 2)."""
+    return lambda x, y: N0 * np.exp(-(x - LX / 2) ** 2 / (2 * (LX / 4) ** 2)
+                                    - (y - LY / 2) ** 2 / (2 * (LY / 4) ** 2))
+
 
 GHZ = 2 * np.pi * 1e9
 N0_XMODE = 1e17

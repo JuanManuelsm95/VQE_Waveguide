@@ -372,7 +372,7 @@ Run everything from the repository root.
 | Output | Renderer | Reads |
 |---|---|---|
 | Vacuum mode fields | `make_vacuum_mode_fields.py` → `paper/figs/` | nothing (analytic modes) |
-| O- and X-mode field plots | `numerical_results_figures.ipynb`, re-exported by `regen_omode_figures.py` and `regen_xmode_figures.py` → `paper/results_figures/` | `paper/figdata/omode_vqe.json`, `xmode_vqe.json` |
+| O- and X-mode field plots | `make_field_figures.py` → `paper/results_figures/` | `paper/figdata/omode_vqe.json`, `xmode_vqe.json` |
 | O and X density scans | `make_density_scans.py [outdir]` → `paper/figs/` | the density archive, `xmode_scan_tight_bisection/`, `vqe_grids/` |
 | Grid-study figure | `vqe_grids/grid_errors.py` → `paper/vqe_grids/` | `vqe_grids/summary.csv`, `fine_comparison.csv` |
 | Mode table, vacuum and O rows | `scripts/export_paper_density_runs.py` (writes the `*_exact_runs.txt` transcripts) | the density archive's per-run JSON |
@@ -382,18 +382,21 @@ Run everything from the repository root.
 `paper/submitted_figs/` holds the exact figure files of the arXiv submission,
 to compare against a regenerated figure. A regenerated figure may differ in
 resolution or layout detail, because some were exported with other settings
-or library versions. The data are the same.
+or library versions.
+
+The two field figures are an exception. The submitted ones were drawn from
+the earlier four-layer runs, not from the refined runs of the mode table that
+`make_field_figures.py` draws. They show the same modes: the states overlap at
+0.9991 (O mode 0) and at 0.9999 or better for the other five. X modes 1 and 2
+come out with the opposite overall sign, which has no physical meaning.
 
 ### Figure data and provenance
 
 - `rebuild_omode_figdata.py` and `rebuild_xmode_figdata.py` copy the accepted
   runs from the archives into `paper/figdata/*.json`. They abort unless every
   copied number reproduces the archive to `1e-9`, and they never optimise.
-- `refresh_provenance.py` updates the input hashes in
-  `paper/results_figures/provenance.json` and `notebook_provenance.json`
-  after figure data change.
-- `current_residual_audit.json` records the field residuals that the figures
-  show.
+- `paper/results_figures/current_residual_audit.json`, written by the same two
+  scripts, records the field residual of every transcribed state.
 
 ### Producers
 
@@ -403,16 +406,7 @@ or library versions. The data are the same.
 | `tighten_xmode_bisection.py` | `results/xmode_tight_bisection/` (not included; created when you run it): re-solves each accepted X state from its recorded seed and depth with the outer bisection tightened to `tol = 1e-7` |
 | `tighten_xmode_scan.py` | `xmode_scan_tight_bisection/`: the same for the density-scan points |
 | `vqe_grids/run.py` | `vqe_grids/26fc42bb3e00/`: the grid study |
-| `final_additions/study.py` | `final_additions/grid.csv`: the fine-grid campaign |
-
-**Shared and support files:**
-- `make_figures.py` is an older figure generator, kept because the producers
-  import its shared constants: grid, `B0`, `N0` and the Gaussian profile.
-- `verify_paper12.py` recomputes a manuscript's numeric claims directly from
-  the equations; `tighten_xmode_bisection.py` imports constants from it.
-- `run_native_solver_benchmark.py` and `run_tm11_grid_depth.py` are vacuum
-  benchmarks with the unmodified base solver. The field-figure notebook and
-  `final_additions/study.py` import them.
+| `final_additions/study.py` | `final_additions/grid.csv`: classical references on grids up to 256 × 128 (no VQE) |
 
 ### The grid study, `paper/vqe_grids/`
 

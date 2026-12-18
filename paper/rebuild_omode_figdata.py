@@ -25,8 +25,20 @@ PAPER = ROOT / 'paper'
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(PAPER))
 
-from make_figures import OMODE, N0_GAUSS, gaussian_ne          # noqa: E402
 from src.coldplasma_vqe_waveguide import WaveguideModeVQA      # noqa: E402
+
+LX, LY = 0.015, 0.010          # waveguide cross-section [m]
+SIG_X, SIG_Y = LX / 4, LY / 4  # Gaussian widths
+# Paper O-mode operator: 16 x 8 grid, TM; Gaussian peak N0_GAUSS.
+OMODE = dict(nx=4, ny=3, n_layers=4, mode_type="TM", Lx=LX, Ly=LY)
+N0_GAUSS = 9.0e18
+
+
+def gaussian_ne(N0, sx=SIG_X, sy=SIG_Y, Lx=LX, Ly=LY):
+    """Gaussian density profile, centred, sigma = L/4 (paper Eq. 2)."""
+    return lambda x, y: N0 * np.exp(-((x - Lx / 2) ** 2) / (2 * sx ** 2)
+                                    - ((y - Ly / 2) ** 2) / (2 * sy ** 2))
+
 
 BASE = (ROOT / 'results/22_plasma_parameter_sweeps/7162025d6a0a'
                 '/shared_density/131ecb26fe68')

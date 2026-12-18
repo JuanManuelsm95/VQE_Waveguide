@@ -34,9 +34,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'paper'))
 
-from make_figures import XMODE, N0_XMODE, gaussian_ne              # noqa: E402
 from src.xmode_tensor_vqe_waveguide import XModeTensorVQA          # noqa: E402
 from scripts.plasma_sweep_statevector import AdjointXSweepVQA      # noqa: E402
+
+LX, LY = 0.015, 0.010          # waveguide cross-section [m]
+SIG_X, SIG_Y = LX / 4, LY / 4  # Gaussian widths
+# Paper X-mode configuration: 8 x 8 grid, B0 = 0.1 T, Gaussian peak N0_XMODE.
+XMODE = dict(nx=3, ny=3, Lx=LX, Ly=LY, B0=0.1, n_layers=4)
+N0_XMODE = 1.0e17
+
+
+def gaussian_ne(N0, sx=SIG_X, sy=SIG_Y, Lx=LX, Ly=LY):
+    """Gaussian density profile, centred, sigma = L/4 (paper Eq. 2)."""
+    return lambda x, y: N0 * np.exp(-((x - Lx / 2) ** 2) / (2 * sx ** 2)
+                                    - ((y - Ly / 2) ** 2) / (2 * sy ** 2))
+
 
 GHZ = 2 * np.pi * 1e9
 OUT = ROOT / 'results/xmode_paper_refinement'
